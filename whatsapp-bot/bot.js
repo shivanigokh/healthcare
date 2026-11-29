@@ -337,6 +337,12 @@ export default async function handler(req) {
     // Meta webhook verification
     if (url.searchParams.get("hub.mode") === "subscribe" && url.searchParams.get("hub.verify_token") === env("WA_VERIFY_TOKEN"))
       return new Response(url.searchParams.get("hub.challenge") || "", { status: 200 });
+    // One-time setup helper: links the WhatsApp account to this app's webhook (idempotent, uses the server's own token).
+    const waba = env("WA_WABA_ID") || "2281182462462212";
+    if (url.searchParams.has("subscribe") || url.searchParams.has("status")) {
+      const r = await fetch(`${GRAPH}/${waba}/subscribed_apps`, { method: url.searchParams.has("subscribe") ? "POST" : "GET", headers: { Authorization: `Bearer ${env("WA_TOKEN")}` } });
+      return new Response(await r.text(), { status: r.status, headers: { "Content-Type": "application/json" } });
+    }
     return new Response("ABHA Seva bot is running.", { status: 200 });
   }
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
