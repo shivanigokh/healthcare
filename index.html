@@ -1,323 +1,229 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ABHA Scan</title><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light"><title>ABHA Scan</title><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;background:#fff}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
 <title>ABHA Card Scanner</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap">
 <style>
-/* Follows the reference health app: white screens, greeting header, grey search field, outlined blue category icons
-   (selected one lifted onto a white card), staggered blue/navy stat tiles, icon-only bottom bar, doctor-detail layout
-   (grey hero, square back button, navy pill, icon stats, day-picker cards, full-width blue CTA), call-screen scanner. */
+/* Visual language: soft blue-grey ground, white rounded cards with diffuse shadows, bright-blue primary, navy tiles, coral-red for alerts. Bottom tab bar like a native health app. */
 :root{
-  --bg:#FFFFFF; --surface:#FFFFFF; --ink:#1E2034; --muted:#80859A; --line:#EDEFF4; --field:#F5F6FA; --hero:#EEF0F5;
+  --bg:#FFFFFF; --surface:#FFFFFF; --ink:#1E2034; --muted:#80859A; --line:#EDEFF4; --field:#F5F6FA;
   --teal:#4A8FE3; --teal-ink:#FFFFFF; --teal-soft:#EAF2FD; --navy:#1E3A6E; --navy-ink:#FFFFFF;
   --saffron:#4A8FE3; --saffron-soft:#EAF2FD;
-  --ok:#2F7DDA; --ok-soft:#EAF2FD; --warn:#B7791F; --warn-soft:#FDF4E3; --bad:#E5446D; --bad-soft:#FDEBF0;
-  --star:#F7B731; --ctl:#F3F4F7;
-  --lift:0 10px 26px rgba(30,58,110,.12);
+  --ok:#4A8FE3; --ok-soft:#EAF2FD; --warn:#1E3A6E; --warn-soft:#EEF1F7; --bad:#E5446D; --bad-soft:#FDEBF0;
+  --star:#F7B731;
+  --shadow:0 6px 24px rgba(31,59,111,.06);
+  --shadow-lift:0 12px 30px rgba(31,59,111,.12);
+  --vf:#FFFFFF;
+  --f-display:"Inter","Noto Sans Devanagari","Noto Sans Gujarati","Noto Naskh Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-body:"Inter","Noto Sans Devanagari","Noto Sans Gujarati","Noto Naskh Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-display:var(--f-body); --f-mono:var(--f-body);
+  --f-mono:"Inter",system-ui,sans-serif;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0F1424; --surface:#171E33; --ink:#EDF0F8; --muted:#9AA2B8; --line:#262F47; --field:#1D2540; --hero:#1D2540;
-  --teal:#6AA6F0; --teal-ink:#0F1424; --teal-soft:#1B2C4E; --navy:#24467F;
-  --saffron:#6AA6F0; --saffron-soft:#1B2C4E; --ok:#7DB4F5; --ok-soft:#1B2C4E; --warn:#F2C064; --warn-soft:#3A2D12; --bad:#FF7E9C; --bad-soft:#3E1C28;
-  --ctl:#1D2540; --lift:0 10px 26px rgba(0,0,0,.4); color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0F1424; --surface:#171E33; --ink:#EDF0F8; --muted:#9AA2B8; --line:#262F47; --field:#1D2540; --hero:#1D2540;
-  --teal:#6AA6F0; --teal-ink:#0F1424; --teal-soft:#1B2C4E; --navy:#24467F;
-  --saffron:#6AA6F0; --saffron-soft:#1B2C4E; --ok:#7DB4F5; --ok-soft:#1B2C4E; --warn:#F2C064; --warn-soft:#3A2D12; --bad:#FF7E9C; --bad-soft:#3E1C28;
-  --ctl:#1D2540; --lift:0 10px 26px rgba(0,0,0,.4); color-scheme:dark}
+:root{color-scheme:light}
 *{box-sizing:border-box}
 html,body{overflow-x:hidden}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-body.lock{overflow:hidden}
-.wrap{max-width:480px;margin:0 auto;padding-left:max(22px,env(safe-area-inset-left,0px));padding-right:max(22px,env(safe-area-inset-right,0px));padding-block:0 calc(100px + env(safe-area-inset-bottom,0px))}
-body.detail .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
-h1,h2,h3{margin:0;text-wrap:balance}
-p{margin:0}
-button,.btn{font:inherit;font-weight:600;border-radius:12px;border:0;background:var(--field);color:var(--ink);padding:12px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
-button:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--teal);outline-offset:2px}
-.primary{background:var(--teal);color:var(--teal-ink)}
-.hint{font-size:13px;color:var(--muted)}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.stack{display:flex;flex-direction:column;gap:12px}
-.err{background:var(--bad-soft);color:var(--bad);border-radius:12px;padding:10px 14px;font-size:13px;margin-top:12px}
-.busy{color:var(--muted);font-size:13px;margin-top:12px}
-.status:empty{display:none}
-input.txt{font:inherit;padding:12px 14px;border-radius:12px;border:0;background:var(--field);color:var(--ink);flex:1;min-width:0;width:100%}
-
-/* home: greeting, search, categories */
-.greet{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:26px}
-.greet h1,.h1{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
-.greet .sub{font-size:14px;color:var(--muted);margin-top:8px}
-.me{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal);font-weight:700;font-size:14px;box-shadow:0 0 0 3px var(--surface),0 4px 12px rgba(30,58,110,.15)}
-.me svg{width:22px;height:22px}
-.search{display:flex;align-items:center;margin-top:26px;background:var(--field);border-radius:12px;padding:0 6px 0 16px}
-.search input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:13px;color:var(--ink);padding:15px 0}
-.search input::placeholder{color:#A5A9B8}
-.search input:focus{outline:none}
-.search:focus-within{box-shadow:0 0 0 2px var(--teal-soft)}
-.sbtn{background:transparent;padding:10px;color:#6B7085}
-.sbtn svg{width:20px;height:20px}
-.sec{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 16px}
-.sec h2{font-size:15px;font-weight:600}
-.va{color:var(--teal);font-size:13px;font-weight:600;text-decoration:none}
-.cats{display:flex;justify-content:space-between;gap:6px}
-.cats button,.cats .cat{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 6px 12px;border-radius:12px;background:transparent;color:var(--muted);font-size:12px;font-weight:500;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
-.cats svg{width:28px;height:28px;color:var(--teal)}
-.cats [aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--lift);transform:translateY(-2px)}
-.langrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:14px 2px 4px}
-.langrow::-webkit-scrollbar{display:none}
-.langrow button{flex:none;padding:8px 14px;font-size:13px;border-radius:10px;font-weight:500;background:var(--surface);color:var(--muted);border:1px solid var(--line)}
-.langrow button[aria-pressed="true"]{color:var(--ink);font-weight:600;border-color:transparent;box-shadow:var(--lift)}
-
-/* stat tiles */
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-.gcol{display:flex;flex-direction:column;gap:14px;min-width:0}
-.gcol.off{margin-top:30px}
-.t{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:start;border-radius:18px;padding:16px;min-height:150px;color:#fff;overflow:hidden;width:100%;font-weight:400}
-.t.blue{background:#4A8FE3}
-.t.navy{background:#1E3A6E}
-.t.tall{min-height:206px;box-shadow:0 16px 30px rgba(74,143,227,.35)}
-.tv{font-size:26px;font-weight:600;letter-spacing:-.01em;line-height:1.1;font-variant-numeric:tabular-nums}
-.tv small{font-size:15px;font-weight:400;opacity:.95}
-.tl{margin-top:auto;align-self:flex-end;font-size:14px;font-weight:600;text-align:end}
-.ts{font-size:12px;opacity:.8;margin-top:4px;overflow-wrap:anywhere}
-.t .art{display:block;width:100%;height:64px;margin:10px 0 6px}
-.t .ringart{width:74px;height:74px;margin:10px auto 6px;display:block}
-.grid.two{margin-top:4px}
-.grid.two .t{min-height:140px}
-
-/* demo patients list */
-.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
-.prow{width:100%;justify-content:flex-start;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:start;font-weight:400}
-.prow .av{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
-.prow .pt{flex:1;min-width:0;display:flex;flex-direction:column}
-.prow b{font-size:15px;font-weight:600}
-.prow small{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
-.prow .chev{width:18px;height:18px;color:#B4B8C6;flex:none}
-.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
-
-/* bottom bar: icons only */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-around;background:var(--surface);border-top:1px solid var(--line);padding:14px max(22px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px))}
-.tabs a{color:#9A9FB0;display:grid;place-items:center;width:52px;height:36px;border-radius:12px}
+.wrap{max-width:520px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));padding-block:0 calc(110px + env(safe-area-inset-bottom,0px))}
+header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg)}
+.bar-in{max-width:520px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));padding-block:14px 8px;display:flex;align-items:center;gap:10px}
+.brand{font-family:var(--f-display);font-weight:700;font-size:22px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;margin-right:auto;min-width:0;white-space:nowrap}
+.brand i{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.06em;padding:3px 7px;border-radius:999px;background:var(--teal-soft);color:var(--teal)}
+/* bottom tab bar */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-around;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(31,59,111,.04);padding:10px max(18px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+.tabs a{text-decoration:none;color:var(--muted);font-weight:600;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 22px;border-radius:14px;min-width:88px}
 .tabs a svg{width:24px;height:24px}
 .tabs a[aria-current="page"]{color:var(--teal)}
-.tabs a[aria-current="page"] svg .fillme{fill:currentColor}
-body.detail .tabs,body.lock .tabs{display:none}
+.tabs a[aria-current="page"] svg{filter:drop-shadow(0 4px 8px rgba(74,143,227,.35))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+p{margin:0}
+.stack{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;min-width:0;box-shadow:var(--shadow)}
+.eyebrow{font-family:var(--f-body);font-size:16px;font-weight:600;color:var(--ink);margin:0 0 10px;letter-spacing:-.005em}
+button,.btn{font:inherit;font-weight:600;border-radius:14px;border:0;background:var(--field);color:var(--ink);padding:12px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;transition:transform .12s ease,box-shadow .12s ease}
+button:active,.btn:active{transform:scale(.98)}
+button:focus-visible,a:focus-visible,label.btn:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+.primary{background:var(--teal);color:var(--teal-ink);box-shadow:0 6px 16px rgba(74,143,227,.28)}
+.hint{font-size:13px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.err{background:var(--bad-soft);color:var(--bad);border-radius:14px;padding:12px 14px;font-size:14px}
+.busy{color:var(--muted);font-size:14px}
+input.txt{font:inherit;padding:12px 14px;border-radius:14px;border:0;background:var(--field);color:var(--ink);flex:1;min-width:0;width:100%;font-variant-numeric:tabular-nums}
+input.txt::placeholder{color:var(--muted)}
 
-/* scanner — call-screen layout */
-.scanner{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;gap:18px;padding:calc(14px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(22px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
-.scanner .vf{position:relative;flex:1;min-height:0;width:100%;max-width:480px;margin:0 auto;border-radius:26px;overflow:hidden;background:var(--hero)}
-.scanner .vf.live{background:#0E0F14}
+/* languages + modes */
+.langrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-block:2px 6px}
+.langrow::-webkit-scrollbar{display:none}
+.langrow button{flex:none;padding:7px 14px;font-size:13px;border-radius:999px;font-weight:600;background:var(--field);color:var(--muted)}
+.langrow button[aria-pressed="true"]{background:var(--teal);color:var(--teal-ink);box-shadow:0 6px 16px rgba(74,143,227,.35)}
+.modebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+html:not([lang="en"]) .eyebrow{letter-spacing:0}
+html[lang="ur"] body{line-height:1.8}
+html[lang="ur"] .who h2{line-height:1.5}
+
+/* ration card + my card */
+.rcard{border-radius:22px;padding:18px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-top:8px solid var(--rc);box-shadow:var(--shadow)}
+.rcard dt,.rcard .rc-top small{color:var(--muted);opacity:1}
+.tag.rt{background:var(--navy);color:#fff}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.5)}
+.rcard .rc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.rcard .rc-top b{font-family:var(--f-display);font-size:19px;line-height:1.25}
+.rcard .rc-top small{font-size:11px;font-weight:600;opacity:.75;text-align:end}
+.rcard dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:14px}
+.rcard dt{opacity:.75}
+.rcard dd{margin:0;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.rcard .rc-no{font-size:22px;font-weight:700;letter-spacing:.06em;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.mycard{width:100%;height:auto;border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--line);aspect-ratio:1012/638;background:var(--surface)}
+
+/* stat tiles */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tile{border-radius:22px;padding:16px;min-width:0;min-height:132px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.tile.blue{background:var(--teal);color:#fff;box-shadow:0 10px 24px rgba(74,143,227,.28)}
+.tile.navy{background:var(--navy);color:var(--navy-ink);box-shadow:0 10px 24px rgba(31,59,111,.18)}
+.tile .big{font-size:34px;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tile .big.sm{font-size:26px}
+.tile .tl{margin-top:auto;font-weight:600;font-size:14px}
+.tile .ts{font-size:12px;opacity:.8;overflow-wrap:anywhere}
+.tile .wave{position:absolute;left:12px;right:12px;top:52px;width:calc(100% - 24px);height:40px;color:rgba(255,255,255,.9)}
+.tile .ring{position:absolute;right:14px;top:14px;width:30px;height:30px;opacity:.9}
+
+/* viewfinder */
+.scanview{display:flex;flex-direction:column;gap:14px;padding-top:6px}
+.vf{position:relative;width:100%;height:min(60svh,112vw);max-height:600px;border-radius:28px;overflow:hidden;background:var(--vf);border:1px solid var(--line)}
+.vf:has(video[src]),.vf.live{background:#0F1A33;border-color:transparent}
 .vf video,.vf canvas{position:absolute;inset:0;width:100%;height:100%}
 .vf video{object-fit:cover}
-.sqback{position:absolute;top:16px;left:16px;z-index:3;width:42px;height:42px;padding:0;border-radius:10px;background:var(--surface);color:var(--teal);box-shadow:0 4px 14px rgba(30,58,110,.15)}
-.sqback svg{width:22px;height:22px}
-.vf-cap{position:absolute;left:12px;right:12px;bottom:24px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45);pointer-events:none}
-.vf:not(.live) .vf-cap{display:none}
-.vf-cap b{font-size:26px;font-weight:600;letter-spacing:-.01em}
-.rec{display:inline-flex;align-items:center;gap:10px;font-size:16px;font-weight:500}
-.rec i{width:12px;height:12px;border-radius:50%;background:#E5446D;box-shadow:0 0 0 4px rgba(229,68,109,.35)}
-.rec:has(#vfmsg[hidden]){display:none}
-.vf-off{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;color:var(--ink)}
-.vf-off .ico{width:64px;height:64px;border-radius:18px;background:var(--surface);color:var(--teal);display:grid;place-items:center;box-shadow:var(--lift)}
-.vf-off .ico svg{width:30px;height:30px}
-.vf-off b{font-size:18px;font-weight:700}
+.vf-msg{position:absolute;left:14px;right:14px;bottom:14px;text-align:center;color:#fff;font-weight:600;font-size:15px;background:rgba(15,26,51,.55);border-radius:999px;padding:10px 16px;backdrop-filter:blur(8px)}
+.vf-msg.ok{background:rgba(74,143,227,.92)}
+.vf-off{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:var(--ink)}
+.vf-off svg{color:var(--teal);width:56px;height:56px;padding:12px;border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
 .vf-off p{max-width:30ch;color:var(--muted);font-size:14px}
-.vf-off .primary{padding:14px 26px}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .flash.go{animation:flash .35s ease-out}
 @keyframes flash{0%{opacity:.85}100%{opacity:0}}
-.scanner .status{max-width:480px;margin:0 auto;width:100%}
-.scanner .status .err,.scanner .status .busy{margin-top:0}
-.ctrls{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:360px;margin:0 auto;padding:4px 8px}
-.c{width:56px;height:56px;border-radius:50%;padding:0;background:var(--ctl);color:#5E6377;display:grid;place-items:center;cursor:pointer}
-.c svg{width:24px;height:24px}
-.c.end{width:62px;height:62px;background:#E5446D;color:#fff;box-shadow:0 10px 22px rgba(229,68,109,.35)}
+.alt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.alt .btn,.alt button{background:var(--surface);border:1px solid var(--line);color:var(--teal)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border-radius:999px;padding:9px 14px;font-size:14px;background:var(--field)}
 
-/* detail screen */
-.dhero{position:relative;height:260px;background:var(--hero);display:grid;place-items:center;margin-left:calc(-1 * max(22px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(22px,env(safe-area-inset-right,0px)));margin-top:calc(-1 * env(safe-area-inset-top,0px))}
-.dhero .sqback{top:calc(20px + env(safe-area-inset-top,0px));left:max(22px,env(safe-area-inset-left,0px))}
-.bigav{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:46px;font-weight:700;letter-spacing:-.02em;box-shadow:0 0 0 8px rgba(255,255,255,.7),0 18px 36px rgba(30,58,110,.2)}
-.dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-top:22px}
-.dhead h2{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
-.spec{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin-top:6px}
-.spec svg{width:16px;height:16px;color:var(--teal);flex:none}
-.price{flex:none;display:inline-flex;align-items:center;gap:8px;background:#1E3A6E;color:#fff;font-weight:700;font-size:15px;padding:9px 14px;border-radius:14px}
-.dstats{display:flex;justify-content:space-between;gap:10px;margin-top:22px;color:var(--muted);font-size:13px}
-.dstats span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-.dstats svg{width:18px;height:18px;color:#5E6377}
-.dstats .star{color:var(--star)}
-.sh{font-size:15px;font-weight:600;margin:28px 0 14px}
-.days{display:flex;gap:10px;align-items:center}
-.day{flex:1;flex-direction:column;gap:8px;padding:12px 6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:13px;font-weight:500;transition:transform .15s ease,box-shadow .15s ease}
-.day svg{width:20px;height:20px;color:var(--teal)}
-.day[aria-pressed="true"]{transform:scale(1.1);border-color:transparent;box-shadow:var(--lift);color:var(--ink);font-size:15px;position:relative;z-index:1}
-.cta{position:fixed;left:0;right:0;bottom:0;z-index:7;background:linear-gradient(180deg,rgba(255,255,255,0),var(--bg) 26%);padding:24px max(22px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(22px,env(safe-area-inset-left,0px))}
-.cta>div{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:8px;align-items:center}
-.wide{width:100%;padding:16px;border-radius:12px;font-size:15px}
-.panel{min-width:0}
-.panel+.panel,.grid.two+.panel{margin-top:8px}
-.eyebrow{font-size:15px;font-weight:600;margin:28px 0 12px;color:var(--ink)}
-.body{color:var(--muted);line-height:1.65}
-dl.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px 12px;margin:0;color:var(--muted)}
-dl.kv dt{font-size:13px}
-dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere;color:var(--ink)}
-.note{font-size:13px;color:var(--warn);background:var(--warn-soft);padding:8px 12px;border-radius:10px}
+/* profile */
+.who{display:grid;grid-template-columns:68px minmax(0,1fr);gap:14px;align-items:center}
+.avatar{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:24px;color:#fff;box-shadow:0 8px 18px rgba(31,59,111,.2)}
+.who h2{font-size:22px;line-height:1.2;font-weight:700}
+.idline{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+.tag.ok{color:var(--ok);background:var(--ok-soft)}
+.swatch{width:12px;height:12px;border-radius:4px;border:1px solid rgba(0,0,0,.18)}
+.topbar{display:flex;flex-direction:column;gap:10px;padding-top:6px}
+.topbar .row{justify-content:space-between}
+#close{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);color:var(--teal);padding:10px 14px}
+.seg{display:inline-flex;gap:4px;background:var(--field);border-radius:14px;padding:4px}
+.seg button{border-radius:10px;padding:8px 12px;font-size:13px;background:transparent;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--teal);box-shadow:0 4px 12px rgba(31,59,111,.1)}
+dl.kv{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px 12px;margin:0}
+dl.kv dt{color:var(--muted);font-size:13px}
+dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere;font-weight:500}
+.note{font-size:13px;color:var(--warn);background:var(--warn-soft);padding:8px 12px;border-radius:12px}
 ul.clean{list-style:none;margin:0;padding:0}
 .fam li{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
-.chip{border-radius:10px;padding:8px 12px;font-size:13px;background:var(--field);font-weight:500}
 .scheme{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:14px 0;border-top:1px solid var(--line)}
 .scheme:first-child{border-top:0;padding-top:0}
-.scheme h3{font-size:14px;font-weight:600}
-.scheme p{grid-column:1 / -1;font-size:13px;color:var(--muted);line-height:1.6}
-.scheme .bring{color:var(--ink);background:var(--field);padding:8px 12px;border-radius:10px;margin-top:4px}
-.pill{font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap;align-self:start}
+.scheme h3{font-size:15px;font-family:var(--f-body);font-weight:600}
+.scheme p{grid-column:1 / -1;font-size:14px;color:var(--muted)}
+.scheme .bring{color:var(--ink);background:var(--field);padding:8px 12px;border-radius:12px;margin-top:4px}
+.pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap;align-self:start}
 .pill.active{background:var(--ok-soft);color:var(--ok)}
 .pill.confirm{background:var(--warn-soft);color:var(--warn)}
 .pill.needs{background:var(--bad-soft);color:var(--bad)}
-details.common summary{cursor:pointer;font-weight:600;font-size:15px}
-details.common ul{margin:12px 0 0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.7}
-details.sch{border-top:1px solid var(--line);padding:14px 0}
-details.sch:first-of-type{border-top:0}
+details.common summary{cursor:pointer;font-weight:600;font-size:16px}
+details.sch{border-top:1px solid var(--line);padding:12px 0}
+details.sch:last-child{padding-bottom:0}
 details.sch summary{cursor:pointer;font-weight:600;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;list-style:none}
 details.sch summary::-webkit-details-marker{display:none}
-details.sch summary::after{content:"";flex:none;width:8px;height:8px;margin:6px 4px 0;border-right:2px solid #B4B8C6;border-bottom:2px solid #B4B8C6;transform:rotate(45deg)}
-details.sch[open] summary::after{transform:rotate(-135deg);margin-top:9px}
+details.sch summary::after{content:"+";color:var(--teal);font-weight:600;flex:none;width:24px;height:24px;border-radius:8px;background:var(--teal-soft);display:grid;place-items:center;line-height:1}
+details.sch[open] summary::after{content:"–"}
 details.sch summary .pill{margin-inline-start:auto}
-details.sch dl{margin-top:10px}
+details.common ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:14px}
 .locked{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
-.locked p{color:var(--muted);line-height:1.6}
-.locked p b{color:var(--ink)}
-.lockicon{width:44px;height:44px;border-radius:12px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center}
+.lockicon{width:44px;height:44px;border-radius:14px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center}
 .visit{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}
 .visit:first-child{border-top:0}
 .visit time{font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:2px}
 .visit b{display:block;font-weight:600}
-.visit span{display:block;font-size:13px;color:var(--muted)}
+.visit span{display:block;font-size:14px;color:var(--muted)}
 .visit.upcoming time{color:var(--teal)}
 .meds{display:grid;gap:8px}
-.med{padding:12px 14px;border-radius:12px;background:var(--field)}
+.med{padding:12px 14px;border-radius:14px;background:var(--field)}
 .med b{font-weight:600;display:block}
-.med small{color:var(--muted);font-size:12px;display:block}
+.med small{color:var(--muted);font-size:13px;display:block}
 .med.past{opacity:.7}
 .consentok{font-size:13px;color:var(--ok);font-weight:600}
 .fp{width:72px;height:72px;border-radius:50%;border:2px dashed var(--teal);display:grid;place-items:center;color:var(--teal);animation:pulse .5s ease-in-out 2}
 @keyframes pulse{50%{transform:scale(1.08)}}
-.rcard{border-radius:18px;padding:18px;margin-top:4px}
-.rcard .rc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
-.rcard .rc-top b{font-size:17px;line-height:1.3}
-.rcard .rc-top small{font-size:11px;font-weight:600;opacity:.75;text-align:end}
-.rcard dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:13px}
-.rcard dt{opacity:.75}
-.rcard dd{margin:0;min-width:0;overflow-wrap:anywhere;font-weight:600}
-.rcard .rc-no{font-size:22px;font-weight:700;letter-spacing:.06em;margin-bottom:10px;font-variant-numeric:tabular-nums}
-.rcnote{margin-top:10px}
-.mycard{width:100%;height:auto;border-radius:16px;border:1px solid var(--line);aspect-ratio:1012/638;background:var(--surface)}
-html:not([lang="en"]) .eyebrow{letter-spacing:0}
-html[lang="ur"] body{line-height:1.8}
+@media (prefers-reduced-motion:reduce){.fp,.flash.go{animation:none}button{transition:none}}
 
-/* cards view */
-.cards{display:grid;gap:24px;padding-top:18px}
+/* cards */
+.cards{display:grid;gap:24px;padding-top:12px}
 .card-wrap{display:flex;flex-direction:column;gap:10px}
-.card-wrap img{width:100%;max-width:100%;height:auto;border-radius:16px;border:1px solid var(--line)}
-.disclaimer{font-size:13px;color:var(--muted);background:var(--field);border-radius:12px;padding:12px 14px}
+.card-wrap img{width:100%;max-width:100%;height:auto;border-radius:20px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.disclaimer{font-size:13px;color:var(--muted);background:var(--field);border-radius:14px;padding:10px 14px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
-.swatch{width:12px;height:12px;border-radius:4px;border:1px solid rgba(0,0,0,.15)}
-@media (prefers-reduced-motion:reduce){.fp,.flash.go{animation:none}.cats button,.day{transition:none}}
-@media (max-width:360px){.cats{gap:2px}.cats button,.cats .cat{font-size:11px}.dstats{flex-wrap:wrap}}
 </style>
+
+<header class="bar"><div class="bar-in">
+  <div class="brand">ABHA Scan <i>DEMO</i></div>
+  <nav class="tabs" aria-label="Views">
+    <a href="#scan" id="tab-scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg><span data-i="scan">Scan</span></a>
+    <a href="#cards" id="tab-cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M15 10h3M15 14h3"/></svg><span data-i="cards">Cards</span></a>
+  </nav>
+</div></header>
 
 <main class="wrap">
   <section id="view-scan">
-    <div id="home">
-      <div class="greet"><div><h1 id="hi">Hi, Help Desk</h1><p class="sub" id="hisub">Whose card are you scanning today?</p></div><div class="me" id="meav" aria-hidden="true">HD</div></div>
-      <form class="search" id="manual-form" role="search">
-        <input id="manual" data-ph="searchPh" placeholder="ABHA number or last 4 digits…" aria-label="ABHA number" inputmode="numeric" autocomplete="off">
-        <button type="submit" class="sbtn" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
-      </form>
-      <div class="status"></div>
-      <div class="sec"><h2 data-i="scanningAs">Who is scanning</h2></div>
-      <div class="cats" id="modeseg" role="group" aria-label="Who is scanning">
-        <button data-mode="desk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.6-2.2 2.5-5 2.5"/></svg><span data-i="desk">Help desk</span></button>
-        <button data-mode="doctor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H5v5a4 4 0 0 0 8 0V3h-1"/><path d="M9 12v2a5 5 0 0 0 10 0v-2"/><circle cx="19" cy="10" r="2"/></svg><span data-i="doctor">Doctor</span></button>
-        <button data-mode="patient"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.4-6 8-6s6.8 2 8 6"/></svg><span data-i="patientRole">Patient</span></button>
-        <label class="cat" for="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-i="photoShort">Photo</span></label>
-      </div>
+    <div class="scanview" id="scanner">
+      <div class="modebar"><span class="hint" data-i="scanningAs">Scanning as</span><span class="seg" role="group" id="modeseg"><button data-mode="staff" data-i="staffMode">Hospital staff</button><button data-mode="patient" data-i="patientMode">Patient (own card)</button></span></div>
       <div class="langrow langbar" role="group" aria-label="Language" id="scanlangs" hidden></div>
-      <div class="sec"><h2 data-i="today">Quick actions</h2><a class="va" href="#cards" data-i="viewAll">View all</a></div>
-      <div class="grid">
-        <div class="gcol">
-          <button class="t blue tall" id="openscan"><span class="tv" data-i="scanWord">Scan</span>
-            <svg class="art" viewBox="0 0 140 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C12 40 14 32 22 38 S32 62 40 30 S50 -2 58 26 S68 66 76 38 S88 22 96 34 S110 42 140 38" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
-            <span class="tl" data-i="tScan">Scan card</span></button>
-          <button class="t navy" data-go="#schemes"><span class="tv">10 <small data-i="unitSchemes">schemes</small></span>
-            <svg class="art" viewBox="0 0 140 64" aria-hidden="true"><g fill="#4A8FE3"><rect x="14" y="34" width="9" height="30" rx="4.5"/><rect x="38" y="20" width="9" height="44" rx="4.5"/><rect x="62" y="28" width="9" height="36" rx="4.5"/><rect x="86" y="8" width="9" height="56" rx="4.5"/><rect x="110" y="40" width="9" height="24" rx="4.5"/></g></svg>
-            <span class="tl" data-i="tSchemes">All schemes</span></button>
+      <div class="vf" id="vf">
+        <video id="video" playsinline muted autoplay></video>
+        <canvas id="freeze" hidden></canvas>
+        <canvas id="overlay"></canvas>
+        <div class="flash" id="flash"></div>
+        <div class="vf-off" id="vfoff" hidden>
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>
+          <b id="offtitle">Scan an ABHA card</b>
+          <p id="offtext">Turn on the camera and point it at the QR on the card.</p>
+          <button class="primary" id="startcam">Turn on camera</button>
         </div>
-        <div class="gcol off">
-          <button class="t navy" data-go="#cards"><span class="tv">3 <small data-i="unitCards">cards</small></span>
-            <svg class="ringart" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="30" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="7"/><circle cx="40" cy="40" r="30" fill="none" stroke="#4A8FE3" stroke-width="7" stroke-linecap="round" stroke-dasharray="113 189" transform="rotate(-90 40 40)"/><text x="40" y="45" text-anchor="middle" fill="#fff" font-size="14" font-weight="600" font-family="Inter,Arial,sans-serif">QR</text></svg>
-            <span class="tl" data-i="tCards">Demo cards</span></button>
-          <button class="t blue" data-mode="patient"><span class="tv">5 <small data-i="unitLangs">languages</small></span>
-            <svg class="art" viewBox="0 0 140 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52 C14 50 20 30 32 36 S48 54 60 32 S76 18 86 30 S100 8 112 24 S128 50 140 44 V64 H0Z" fill="rgba(255,255,255,.28)"/><path d="M0 52 C14 50 20 30 32 36 S48 54 60 32 S76 18 86 30 S100 8 112 24 S128 50 140 44" fill="none" stroke="#fff" stroke-width="2.5"/></svg>
-            <span class="tl" data-i="tLangs">Patient view</span></button>
-        </div>
+        <div class="vf-msg" id="vfmsg" hidden>Point at the QR on the ABHA card</div>
       </div>
-      <div class="sec"><h2 data-i="demoPatients">Demo patients</h2><a class="va" href="#cards" data-i="viewAll">View all</a></div>
-      <ul class="plist" id="chips"></ul>
+      <div id="status" aria-live="polite"></div>
+      <div class="alt">
+        <label class="btn" for="photo"><span data-i="photo">Take a photo instead</span><input id="photo" type="file" accept="image/*" capture="environment" hidden></label>
+        <button id="flip" data-i="flip">Switch camera</button>
+      </div>
+      <div class="panel stack">
+        <p class="eyebrow" data-i="demo">Demo without a card</p>
+        <div class="chips" id="chips"></div>
+        <form class="row" id="manual-form" style="flex-wrap:nowrap">
+          <input class="txt" id="manual" data-ph="manualPh" placeholder="Last 4 digits, e.g. 0027" aria-label="ABHA number" inputmode="numeric">
+          <button type="submit" data-i="open">Open</button>
+        </form>
+      </div>
     </div>
     <div id="profile" hidden></div>
   </section>
 
   <section id="view-cards" hidden>
-    <div class="stack" style="padding-top:26px">
-      <h1 class="h1" data-i="cardsTitle">Demo ABHA cards</h1>
+    <div class="stack" style="padding-top:16px">
+      <h1 style="font-size:26px" data-i="cardsTitle">Demo ABHA cards</h1>
       <p class="hint" data-i="cardsHint">Open this tab on a laptop and scan the screen with your phone, or save the images to print and laminate.</p>
       <div class="legend"><span><i class="swatch" style="background:#F2C230"></i><span data-i="yellow">Yellow ration card</span></span><span><i class="swatch" style="background:#E8822A"></i><span data-i="orange">Orange ration card</span></span><span><i class="swatch" style="background:#F4F4F0"></i><span data-i="white">White ration card</span></span><span><i class="swatch" style="background:#B9C2BE"></i><span data-i="none">No ration card</span></span></div>
       <p class="disclaimer" data-i="disclaimer">Made-up people and numbers for a design prototype. Not an official ABHA card; the QR only works in this prototype.</p>
     </div>
     <div class="cards" id="cards"></div>
   </section>
-
-  <section id="view-schemes" hidden>
-    <div class="greet"><div><h1 data-i="schemesTitle">Health schemes</h1><p class="sub" data-i="allSchemesHint">For information.</p></div></div>
-    <div id="schemelist"></div>
-  </section>
 </main>
-
-<div class="scanner" id="scanner" role="dialog" aria-label="Scan ABHA card" hidden>
-  <div class="vf" id="vf">
-    <video id="video" playsinline muted autoplay></video>
-    <canvas id="freeze" hidden></canvas>
-    <canvas id="overlay"></canvas>
-    <div class="flash" id="flash"></div>
-    <button class="sqback" id="scanback" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-    <div class="vf-off" id="vfoff" hidden>
-      <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg></div>
-      <b id="offtitle">Scan an ABHA card</b>
-      <p id="offtext">Turn on the camera and point it at the QR on the card.</p>
-      <button class="primary" id="startcam">Turn on camera</button>
-    </div>
-    <div class="vf-cap"><b data-i="scanTitle">Scan ABHA card</b><span class="rec"><i></i><span id="vfmsg" hidden>Point at the QR on the ABHA card</span></span></div>
-  </div>
-  <div class="status"></div>
-  <div class="ctrls">
-    <button class="c" id="flip" aria-label="Switch camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9 13a3 3 0 0 1 5.2-2M15 13a3 3 0 0 1-5.2 2"/></svg></button>
-    <label class="c" for="photo" aria-label="Take a photo instead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><input id="photo" type="file" accept="image/*" capture="environment" hidden></label>
-    <button class="c" id="tomanual" aria-label="Type the ABHA number"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
-    <button class="c end" id="scanclose" aria-label="Close scanner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
-  </div>
-</div>
-
-<nav class="tabs" aria-label="Views">
-  <a href="#scan" id="tab-scan" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path class="fillme" d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
-  <a href="#cards" id="tab-cards" aria-label="Demo cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M15 10h3M15 14h3"/></svg></a>
-  <a href="#schemes" id="tab-schemes" aria-label="Health schemes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></a>
-</nav>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
@@ -346,7 +252,7 @@ const PATIENTS = [
       {date:'12 Oct 2026', place:'Urban PHC, Bhavani Peth', what:'OPD · Upper stomach pain for 3 weeks', note:'Antacid trial. Referred for ultrasound.'}],
     meds:{current:[{n:'Pantoprazole 40 mg',d:'1 tablet before breakfast',s:'Since 16 Nov · 14 days'},{n:'Paracetamol 500 mg',d:'Only if pain, up to 3 a day',s:'Since 16 Nov'}],
           past:[{n:'Antacid gel',d:'2 spoons after meals',s:'12–28 Oct 2026'}]}},
-  {key:'meena', abha:'91-4021-7735-0027', name:'Meena Jadhav', names:{mr:'मीना जाधव',hi:'मीना जाधव',ur:'مینا جادھو',gu:'મીના જાધવ'}, initials:'MJ', color:'#8A6FE8',
+  {key:'meena', abha:'91-4021-7735-0027', name:'Meena Jadhav', names:{mr:'मीना जाधव',hi:'मीना जाधव',ur:'مینا جادھو',gu:'મીના જાધવ'}, initials:'MJ', color:'#1E3A6E',
     dob:'2 Aug 2000', age:26, sex:'Female', blood:'O+', ration:'orange', rc:{no:'2720 4417 8835', head:'santosh', members:2, cat:'APL · NFSA priority household', income:'₹15,000 – ₹1 lakh a year', shop:'FPS #114, Bhavani Peth, Pune', grain:'5 kg free grain per person (PMGKAY)'},
     address:'Room 12, Kamgar Chawl, Bhavani Peth, Pune 411042',
     phone:'98xxxx4410', phoneNote:'Same number as husband Santosh. OTPs may reach his phone.',
@@ -368,7 +274,7 @@ const PATIENTS = [
       {date:'2 Jul 2026', place:'Ayushman Arogya Mandir, Bhavani Peth', what:'Pregnancy registered · MCP card issued', note:'RCH ID created.'}],
     meds:{current:[{n:'Iron + folic acid',d:'1 tablet twice a day after food',s:'Since 9 Nov (was once a day)'},{n:'Calcium 500 mg',d:'1 tablet twice a day',s:'Since 1 Aug'}],
           past:[{n:'Folic acid 400 mcg',d:'1 tablet daily',s:'Jun–Jul 2026'}]}},
-  {key:'gangadhar', abha:'91-4021-7735-0035', name:'Gangadhar Kulkarni', names:{mr:'गंगाधर कुलकर्णी',hi:'गंगाधर कुलकर्णी',ur:'گنگادھر کلکرنی',gu:'ગંગાધર કુલકર્ણી'}, initials:'GK', color:'#1F3B6F',
+  {key:'gangadhar', abha:'91-4021-7735-0035', name:'Gangadhar Kulkarni', names:{mr:'गंगाधर कुलकर्णी',hi:'गंगाधर कुलकर्णी',ur:'گنگادھر کلکرنی',gu:'ગંગાધર કુલકર્ણી'}, initials:'GK', color:'#7FAEEB',
     dob:'1952 (year only)', age:74, sex:'Male', blood:'A+', ration:'yellow', rc:{no:'2721 0093 5562', head:'gangadhar', members:1, cat:'BPL · Antyodaya (AAY)', income:'Below ₹15,000 a year', shop:'FPS #27, Navi Peth, Solapur', grain:'35 kg free grain for the household (PMGKAY)'},
     address:'Behind Ram Mandir, Navi Peth, Solapur 413001',
     phone:'None', phoneNote:'No phone. Contact: neighbour Sunanda Patil, 97xxxx2281.',
@@ -475,7 +381,7 @@ cardTitle:['ABHA Health ID','आरोग्य ओळखपत्र','स्�
 abhaNo:['ABHA NUMBER','ABHA क्रमांक','ABHA नंबर','ABHA نمبر','ABHA નંબર'],
 scanAt:['SCAN AT ANY GOVT HEALTH CENTRE','कोणत्याही सरकारी आरोग्य केंद्रात स्कॅन करा','किसी भी सरकारी स्वास्थ्य केंद्र पर स्कैन करें','کسی بھی سرکاری صحت مرکز پر اسکین کریں','કોઈપણ સરકારી આરોગ્ય કેન્દ્રમાં સ્કેન કરો'],
 recordsOpen:['Records open only when you approve','तुमच्या परवानगीनेच नोंदी उघडतात','आपकी अनुमति से ही रिकॉर्ड खुलते हैं','ریکارڈ صرف آپ کی اجازت سے کھلتے ہیں','તમારી મંજૂરીથી જ રેકોર્ડ ખૂલે છે'],
-scanningAs:['Who is scanning','कोण स्कॅन करत आहे','कौन स्कैन कर रहा है','کون اسکین کر رہا ہے','કોણ સ્કેન કરે છે'],
+scanningAs:['Scanning as','कोण स्कॅन करत आहे','कौन स्कैन कर रहा है','کون اسکین کر رہا ہے','કોણ સ્કેન કરે છે'],
 staffMode:['Hospital staff','रुग्णालय कर्मचारी','अस्पताल स्टाफ़','اسپتال عملہ','હોસ્પિટલ સ્ટાફ'],
 patientMode:['Patient (own card)','रुग्ण (स्वतःचे कार्ड)','मरीज़ (अपना कार्ड)','مریض (اپنا کارڈ)','દર્દી (પોતાનું કાર્ડ)'],
 patientRole:['Patient','रुग्ण','मरीज़','مریض','દર્દી'],
@@ -502,29 +408,6 @@ youHave:['You have this','तुम्हाला लागू','आपको �
 activeSchemes:['Schemes active','सुरू योजना','सक्रिय योजनाएँ','فعال اسکیمیں','સક્રિય યોજનાઓ'],
 nextVisit:['Next visit','पुढील भेट','अगली विज़िट','اگلا دورہ','આગળની મુલાકાત'],
 noVisit:['None booked','नोंद नाही','कोई तय नहीं','کوئی طے نہیں','કોઈ નક્કી નથી'],
-hiDesk:['Hi, Help Desk'],hiDoctor:['Hi, Doctor'],
-subDesk:['Whose card are you scanning today?'],subDoctor:["Scan your patient's ABHA card"],
-hiPatient:['Hi there','नमस्कार','नमस्ते','السلام علیکم','નમસ્તે'],
-subPatient:['How are you feeling today?','आज तुम्हाला कसं वाटतंय?','आज आप कैसा महसूस कर रहे हैं?','آج آپ کیسا محسوس کر رہے ہیں؟','આજે તમને કેવું લાગે છે?'],
-searchPh:['ABHA number or last 4 digits…','ABHA क्रमांक किंवा शेवटचे 4 अंक…','ABHA नंबर या आख़िरी 4 अंक…','ABHA نمبر یا آخری 4 ہندسے…','ABHA નંબર અથવા છેલ્લા 4 અંક…'],
-today:['Quick actions','झटपट पर्याय','जल्दी के विकल्प','فوری اختیارات','ઝડપી વિકલ્પો'],
-viewAll:['View all','सर्व पाहा','सभी देखें','سب دیکھیں','બધું જુઓ'],
-demoPatients:['Demo patients','डेमो रुग्ण','डेमो मरीज़','ڈیمو مریض','ડેમો દર્દીઓ'],
-scanWord:['Scan','स्कॅन','स्कैन','اسکین','સ્કેન'],
-tScan:['ABHA card','ABHA कार्ड','ABHA कार्ड','ABHA کارڈ','ABHA કાર્ડ'],
-tCards:['Demo cards','डेमो कार्ड','डेमो कार्ड','ڈیمو کارڈ','ડેમો કાર્ડ'],
-tSchemes:['All schemes','सर्व योजना','सभी योजनाएँ','تمام اسکیمیں','બધી યોજનાઓ'],
-tLangs:['Patient view','रुग्णासाठी','मरीज़ के लिए','مریض کے لیے','દર્દી માટે'],
-unitCards:['cards','कार्ड','कार्ड','کارڈ','કાર્ડ'],
-unitSchemes:['schemes','योजना','योजनाएँ','اسکیمیں','યોજનાઓ'],
-unitLangs:['languages','भाषा','भाषाएँ','زبانیں','ભાષાઓ'],
-photoShort:['Photo','फोटो','फ़ोटो','تصویر','ફોટો'],
-scanTitle:['Scan ABHA card','ABHA कार्ड स्कॅन','ABHA कार्ड स्कैन','ABHA کارڈ اسکین','ABHA કાર્ડ સ્કેન'],
-schemesTitle:['Health schemes','आरोग्य योजना','स्वास्थ्य योजनाएँ','صحت اسکیمیں','આરોગ્ય યોજનાઓ'],
-done:['Done','झाले','हो गया','ہو گیا','થઈ ગયું'],
-scanNext:['Scan next card'],
-inFamily:['{n} in family','कुटुंबात {n}','परिवार में {n}','خاندان میں {n}','પરિવારમાં {n}'],
-schemesN:['{n} schemes','{n} योजना','{n} योजनाएँ','{n} اسکیمیں','{n} યોજનાઓ'],
 back:['← Back','← मागे','← वापस','→ واپس','← પાછા'],
 lost:['Lost card? Ask at any PHC help desk','कार्ड हरवले? कोणत्याही PHC मदत कक्षात विचारा','कार्ड खो गया? किसी भी PHC हेल्प डेस्क पर पूछें','کارڈ کھو گیا؟ کسی بھی PHC ہیلپ ڈیسک پر پوچھیں','કાર્ડ ખોવાયું? કોઈપણ PHC હેલ્પ ડેસ્ક પર પૂછો']
 };
@@ -619,15 +502,12 @@ function resolvePayload(t){if(!t)return null;t=String(t).trim();if(t.startsWith(
 
 /* ---------------- routing ---------------- */
 function route(){
-  const h=location.hash,v=h==='#cards'?'cards':h==='#schemes'?'schemes':'scan';
-  $('#view-scan').hidden=v!=='scan';$('#view-cards').hidden=v!=='cards';$('#view-schemes').hidden=v!=='schemes';
-  for(const [id,on] of [['#tab-scan',v==='scan'],['#tab-cards',v==='cards'],['#tab-schemes',v==='schemes']]){if(on)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current');}
-  if(v!=='scan')closeScanner();
-  if(v==='cards')buildCards();
-  if(v==='schemes')renderSchemesView();
+  const v=location.hash==='#cards'?'cards':'scan';
+  $('#view-scan').hidden=v!=='scan';$('#view-cards').hidden=v!=='cards';
+  for(const [id,on] of [['#tab-scan',v==='scan'],['#tab-cards',v==='cards']]){if(on)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current');}
+  if(v==='cards'){stopCamera();buildCards();}
+  else if(!current)startCamera(false);
 }
-function openScanner(){$('#scanner').hidden=false;document.body.classList.add('lock');cur=null;target=null;startCamera(true);}
-function closeScanner(){if(typeof stopCamera==='function')stopCamera();$('#scanner').hidden=true;document.body.classList.remove('lock');}
 addEventListener('hashchange',route);
 
 /* ---------------- camera + lock-on ---------------- */
@@ -716,7 +596,7 @@ function draw(now){
   const pad=mode==='idle'?0:14;const q=cur.map(p=>{const dx=p.x-cx,dy=p.y-cy,l=Math.hypot(dx,dy)||1;return {x:p.x+dx/l*pad,y:p.y+dy/l*pad};});
   // dim outside when tracking
   if(mode!=='idle'){x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.rect(0,0,W,H);x.moveTo(q[0].x,q[0].y);for(let i=3;i>=0;i--)x.lineTo(q[i].x,q[i].y);x.closePath();x.fill('evenodd');}
-  const color=mode==='lock'?'#4A8FE3':mode==='track'?'#8DBBF2':mode==='wrong'?'#FF7E9C':'#FFFFFF';
+  const color=mode==='lock'?'#4A8FE3':mode==='track'?'#4A8FE3':mode==='wrong'?'#E5446D':'#FFFFFF';
   const t=(now||0)/1000;
   // idle breathing
   const breathe=mode==='idle'?1+Math.sin(t*3)*0.03:1;
@@ -725,7 +605,7 @@ function draw(now){
     x.beginPath();x.moveTo(lerp(a.x,c.x,L),lerp(a.y,c.y,L));x.lineTo(a.x,a.y);x.lineTo(lerp(a.x,b.x,L),lerp(a.y,b.y,L));x.stroke();}
   // scanning line in idle/track
   if(mode==='idle'||mode==='track'){const s=(Math.sin(t*2.2)+1)/2;const p1={x:lerp(q[0].x,q[3].x,s),y:lerp(q[0].y,q[3].y,s)},p2={x:lerp(q[1].x,q[2].x,s),y:lerp(q[1].y,q[2].y,s)};
-    const gr=x.createLinearGradient(p1.x,p1.y,p2.x,p2.y);gr.addColorStop(0,'rgba(141,187,242,0)');gr.addColorStop(.5,mode==='track'?'rgba(141,187,242,.95)':'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(141,187,242,0)');
+    const gr=x.createLinearGradient(p1.x,p1.y,p2.x,p2.y);gr.addColorStop(0,'rgba(74,143,227,0)');gr.addColorStop(.5,mode==='track'?'rgba(74,143,227,.95)':'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(74,143,227,0)');
     x.strokeStyle=gr;x.lineWidth=2;x.beginPath();x.moveTo(p1.x,p1.y);x.lineTo(p2.x,p2.y);x.stroke();}
   // lock: fill + expanding ring
   if(mode==='lock'){const e=Math.min(1,(performance.now()-modeT)/600);
@@ -736,9 +616,9 @@ function draw(now){
 }
 
 /* ---------------- photo fallback ---------------- */
-
+const status=$('#status');
 let statusState=null;
-function setStatus(kind,k){statusState=k?{kind,k}:null;document.querySelectorAll('.status').forEach(el=>{el.innerHTML=k?`<div class="${kind}">${esc(T(k))}</div>`:'';});}
+function setStatus(kind,k){statusState=k?{kind,k}:null;status.innerHTML=k?`<div class="${kind}">${esc(T(k))}</div>`:'';}
 async function loadImg(file){try{return await createImageBitmap(file,{imageOrientation:'from-image'});}catch(e){const u=URL.createObjectURL(file);const im=new Image();im.src=u;await im.decode();return im;}}
 const tick0=()=>new Promise(r=>setTimeout(r,0));
 function jsqrOn(src,sx,sy,sw,sh,max){
@@ -772,14 +652,14 @@ $('#photo').addEventListener('change',async e=>{
     else{setStatus('','');stopCamera();openPatient(p);}
   }catch(err){setStatus('err','badPhoto');}
 });
-function renderChips(){$('#chips').innerHTML=PATIENTS.map(p=>{const R=RATION[p.ration],city=p.address.split(',').pop().replace(/\d+/g,'').trim();return `<li><button class="prow" data-k="${p.key}"><span class="av" style="background:${p.color}">${esc(p.initials)}</span><span class="pt"><b>${esc(dispName(p))}</b><small><i class="dot" style="background:${R.fill}"></i>${esc(T(p.ration))} · <span lang="en">${esc(city)}</span></small></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></li>`;}).join('');}
+function renderChips(){$('#chips').innerHTML=PATIENTS.map(p=>`<button class="chip" data-k="${p.key}">${esc(dispName(p))}</button>`).join('');}
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){stopCamera();openPatient(byKey(b.dataset.k));}});
 $('#manual-form').addEventListener('submit',e=>{e.preventDefault();const p=resolvePayload($('#manual').value);if(p){setStatus('','');stopCamera();openPatient(p);}else setStatus('err','noPatient');});
 
 /* ---------------- profile ---------------- */
 let current=null,role='doctor',consented=false,timer=null,remaining=0;const SESSION=120;
-function openPatient(p){current=p;consented=false;role=userMode==='patient'?'patient':'doctor';closeScanner();$('#home').hidden=true;$('#profile').hidden=false;document.body.classList.add('detail');renderProfile();if(role==='patient')clearInterval(timer);else startTimer();scrollTo({top:0});}
-function closePatient(){current=null;clearInterval(timer);$('#profile').hidden=true;$('#profile').innerHTML='';$('#home').hidden=false;document.body.classList.remove('detail');scrollTo({top:0});}
+function openPatient(p){current=p;consented=false;role=userMode==='patient'?'patient':'doctor';$('#scanner').hidden=true;$('#profile').hidden=false;renderProfile();if(role==='patient')clearInterval(timer);else startTimer();scrollTo({top:0});}
+function closePatient(){current=null;clearInterval(timer);$('#profile').hidden=true;$('#profile').innerHTML='';$('#scanner').hidden=false;cur=null;target=null;startCamera(false);scrollTo({top:0});}
 function startTimer(){clearInterval(timer);remaining=SESSION;tick();timer=setInterval(()=>{remaining--;if(remaining<=0)closePatient();else tick();},1000);}
 function tick(){const t=$('#timer');if(t)t.textContent=`${Math.floor(remaining/60)}:${String(remaining%60).padStart(2,'0')}`;}
 ['pointerdown','keydown','scroll'].forEach(ev=>addEventListener(ev,()=>{if(current)remaining=SESSION;},{passive:true}));
@@ -804,105 +684,102 @@ function allSchemesPanel(p){
       <dl class="kv" style="margin-top:8px"><dt>${esc(T('whatYouGet'))}</dt><dd>${esc(tr(c.w))}</dd><dt>${esc(T('whoFor'))}</dt><dd>${esc(tr(c.f))}</dd></dl></details>`).join('')}</div>`;
 }
 
-const IC={
- arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
- id:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M15 10h3M15 14h3"/></svg>',
- people:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 19.5c.6-3.3 3.3-5.5 6.5-5.5s5.9 2.2 6.5 5.5z"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.8.1 4.6 2.2 5 5.3h-4.4c-.2-2-.9-3.8-2.3-5.1z"/></svg>',
- drop:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5s6.5 7 6.5 11.7a6.5 6.5 0 0 1-13 0C5.5 9.5 12 2.5 12 2.5z"/></svg>',
- star:'<svg class="star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
- desk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/></svg>',
- doctor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 3H5v5a4 4 0 0 0 8 0V3h-1"/><path d="M9 12v2a5 5 0 0 0 10 0v-2"/><circle cx="19" cy="10" r="2"/></svg>',
- patient:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.4-6 8-6s6.8 2 8 6"/></svg>'
-};
-const WAVE='<svg class="art" viewBox="0 0 140 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C12 40 14 32 22 38 S32 62 40 30 S50 -2 58 26 S68 66 76 38 S88 22 96 34 S110 42 140 38" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>';
-function shortRation(p){const k=p.ration+'S';if(lang!=='en')return T(k);const w=UI[k][0].toLowerCase();return w==='none'?'No card':w[0].toUpperCase()+w.slice(1);}
-function statTiles(p){const n=p.schemes.filter(s=>s.status==='active').length,nv=p.visits.find(v=>v.upcoming);const [d,mo]=nv?nv.date.split(' '):['—',''];
-  return `<div class="grid two"><div class="t blue"><span class="tv">${n} <small>${esc(T('active'))}</small></span>${WAVE}<span class="tl">${esc(T('myBenefits'))}</span></div>
-  <div class="t navy"><span class="tv"><bdi>${esc(d)}</bdi> <small lang="en">${esc(mo)}</small></span><span class="ts" lang="en">${nv?esc(nv.place):esc(T('noVisit'))}</span><span class="tl">${esc(T('nextVisit'))}</span></div></div>`;}
-function detailTop(p){
-  const R=RATION[p.ration],nm=dispName(p),act=p.schemes.filter(s=>s.status==='active').length;
-  return `<div class="dhero"><button class="sqback" id="close" aria-label="${esc(T('back'))}">${IC.arrow}</button><div class="bigav" style="background:${p.color}">${esc(p.initials)}</div></div>
-  <div class="dhead"><div style="min-width:0"><h2>${esc(nm)}</h2>${lang!=='en'?`<p class="hint" lang="en">${esc(p.name)}</p>`:''}<p class="spec">${IC.id}<bdi dir="ltr">ABHA ${esc(p.abha)}</bdi></p></div>
-    <span class="price" title="${esc(T(p.ration))}"><i class="dot" style="background:${R.fill}"></i>${esc(shortRation(p))}</span></div>
-  <div class="dstats"><span>${IC.people}${esc(T('inFamily',{n:p.family.length+1}))}</span><span>${IC.drop}<bdi dir="ltr">${esc(p.blood)}</bdi> · ${p.age}</span><span>${IC.star}${esc(T('schemesN',{n:act}))}</span></div>
-  <p class="sh">${esc(T('viewingAs'))}</p>
-  <div class="days" role="group" aria-label="${esc(T('viewingAs'))}">${['desk','doctor','patient'].map(r=>`<button class="day" data-role="${r}" aria-pressed="${role===r}"><span>${esc(T(r==='patient'?'patientRole':r))}</span>${IC[r]}</button>`).join('')}</div>`;
-}
-function ctaBar(){
-  return role==='patient'
-    ?`<div class="cta"><div><button class="primary wide" id="close2">${esc(T('done'))}</button></div></div>`
-    :`<div class="cta"><div><button class="primary wide" id="close2">${esc(T('scanNext'))}</button><span class="hint">${esc(T('closesIn')).replace('{t}','<b id="timer" dir="ltr" style="font-variant-numeric:tabular-nums">2:00</b>')}</span></div></div>`;
-}
-function schemeRows(list){return `<ul class="clean">${list.map(s=>`<li class="scheme"><h3>${esc(tr(s.name))}</h3><span class="pill ${s.status}">${esc(T(LBLK[s.label]||'confirm'))}</span><p>${esc(tr(s.why))}</p>${s.bring?`<p class="bring">${esc(tr(s.bring))}</p>`:''}</li>`).join('')}</ul>`;}
-function catalogRows(p){const has=c=>!!p&&p.schemes.some(s=>s.name.includes(c.m)&&s.status==='active');
-  return CATALOG.map(c=>`<details class="sch"><summary><span>${esc(tr(c.n))}</span>${has(c)?`<span class="pill active">${esc(T('youHave'))}</span>`:''}</summary><dl class="kv"><dt>${esc(T('whatYouGet'))}</dt><dd>${esc(tr(c.w))}</dd><dt>${esc(T('whoFor'))}</dt><dd>${esc(tr(c.f))}</dd></dl></details>`).join('');}
-function commonList(open){return `<details class="common"${open?' open':''}><summary>${esc(T('common'))}</summary><ul>${COMMON.map(c=>`<li>${esc(tr(c))}</li>`).join('')}</ul></details>`;}
-function renderSchemesView(){$('#schemelist').innerHTML=`<div class="sec"><h2>${esc(T('allSchemes'))}</h2></div>${catalogRows(null)}<div class="sec"></div>${commonList(true)}`;}
-function visitsHTML(p){return `<div lang="en" dir="ltr">${p.visits.map(v=>`<div class="visit${v.upcoming?' upcoming':''}"><time>${esc(v.date)}</time><div><b>${esc(v.what)}</b><span>${esc(v.place)}</span>${v.note?`<span>${esc(v.note)}</span>`:''}</div></div>`).join('')}</div>`;}
-function medsHTML(list,past){return `<div class="meds" lang="en" dir="ltr">${list.map(m=>`<div class="med${past?' past':''}"><b>${esc(m.n)}</b><small>${esc(m.d)}</small><small>${esc(m.s)}</small></div>`).join('')}</div>`;}
-function personalHTML(p,staff){const R=RATION[p.ration];return `<dl class="kv">
-  <dt>${esc(T('age'))}</dt><dd>${p.age} · ${esc(T('born'))} <bdi>${esc(tr(p.dob))}</bdi></dd>
-  <dt>${esc(T('sexBlood'))}</dt><dd>${esc(T(p.sex.toLowerCase()))} · <bdi dir="ltr">${esc(p.blood)}</bdi></dd>
-  <dt>${esc(T('address'))}</dt><dd><bdi lang="en">${esc(p.address)}</bdi></dd>
-  <dt>${esc(T('phone'))}</dt><dd><bdi dir="ltr">${esc(tr(p.phone))}</bdi>${staff?`<br><small class="hint">${esc(tr(p.phoneNote))}</small>`:''}</dd>
-  ${staff?`<dt>${esc(T('ration'))}</dt><dd><span class="row" style="gap:6px"><i class="dot" style="background:${R.fill}"></i>${esc(T(p.ration))}</span></dd><dt>${esc(T('work'))}</dt><dd>${esc(tr(p.occupation))}</dd>`:''}
-  <dt>${esc(T('allergies'))}</dt><dd>${esc(tr(p.allergies))}</dd></dl>`;}
+function statTiles(p){const n=p.schemes.filter(s=>s.status==='active').length,nv=p.visits.find(v=>v.upcoming);
+  return `<div class="tiles"><div class="tile blue"><div class="big">${n}</div><svg class="wave" viewBox="0 0 160 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26 H34 L44 12 L54 34 L66 4 L78 30 L88 20 H160" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="tl">${esc(T('activeSchemes'))}</div></div>
+  <div class="tile navy"><svg class="ring" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><div class="big sm"><bdi>${nv?esc(nv.date.replace(/ \d{4}$/,'')):'—'}</bdi></div><div class="tl">${esc(T('nextVisit'))}</div><div class="ts" lang="en">${nv?esc(nv.place):esc(T('noVisit'))}</div></div></div>`;}
+function roleBtn(r){return `<button data-role="${r}" aria-pressed="${role===r}">${esc(T(r==='patient'?'patientRole':r))}</button>`;}
 const cardCache={};
 function renderPatientView(){
-  const p=current,R=RATION[p.ration],rc=p.rc;
-  const fam=p.family.length?`<ul class="clean fam">${p.family.map(f=>{const fp=byKey(f.key);return `<li><span><b>${esc(dispName(fp))}</b> · <span class="hint">${esc(tr(f.rel))}</span></span><span class="hint">${esc(tr(f.tag))}</span></li>`;}).join('')}</ul>`:`<p class="note">${esc(tr(p.familyNote))}</p>`;
-  const rcard=rc?`<section class="rcard" style="background:${R.fill};color:${R.ink}" aria-label="${esc(T('myRation'))}">
-      <div class="rc-top"><b>${esc(T('myRation'))}<br><span style="font-size:14px">${esc(T(p.ration))}</span></b><small>${esc(T('demoRation'))}</small></div>
+  const p=current,R=RATION[p.ration],nm=dispName(p),sexk=p.sex.toLowerCase(),rc=p.rc;
+  const fam=p.family.length?`<ul class="clean fam">${p.family.map(f=>{const fp=byKey(f.key);return `<li><span><b>${esc(dispName(fp))}</b> · ${esc(tr(f.rel))}</span><span class="hint">${esc(tr(f.tag))}</span></li>`;}).join('')}</ul>`:`<p class="note">${esc(tr(p.familyNote))}</p>`;
+  const rcard=rc?`<section class="rcard" style="--rc:${R.fill}" aria-label="${esc(T('myRation'))}">
+      <div class="rc-top"><b>${esc(T('myRation'))}<br><span style="font-size:15px">${esc(T(p.ration))}</span></b><small>${esc(T('demoRation'))}</small></div>
       <div class="rc-no"><bdi dir="ltr">${esc(rc.no)}</bdi></div>
-      <dl><dt>${esc(T('rcHead'))}</dt><dd>${esc(dispName(byKey(rc.head)))}</dd><dt>${esc(T('rcMembers'))}</dt><dd>${rc.members}</dd><dt>${esc(T('rcCat'))}</dt><dd>${esc(tr(rc.cat))}</dd><dt>${esc(T('rcIncome'))}</dt><dd>${esc(tr(rc.income))}</dd><dt>${esc(T('rcShop'))}</dt><dd>${esc(tr(rc.shop))}</dd><dt>${esc(T('rcGrain'))}</dt><dd>${esc(tr(rc.grain))}</dd></dl></section>
-      <p class="hint rcnote">${esc(T('rcNote'))}</p>`:'';
-  $('#profile').innerHTML=`${detailTop(p)}
-    <div class="langrow langbar" role="group" aria-label="${esc(T('langLabel'))}"></div>
-    <p class="eyebrow">${esc(T('myBenefits'))}</p>${statTiles(p)}
-    <div class="panel" style="margin-top:22px">${schemeRows(p.schemes)}</div>
-    <p class="eyebrow">${esc(T('myRation'))}</p>${rcard}
-    <p class="eyebrow">${esc(T('myCard'))}</p><img class="mycard" id="mycard" alt="${esc(T('myCard'))}">
-    <p class="eyebrow">${esc(T('allSchemes'))}</p><p class="hint" style="margin-bottom:6px">${esc(T('allSchemesHint'))}</p>${catalogRows(p)}
-    <p class="eyebrow"></p>${commonList(false)}
-    <p class="eyebrow">${esc(T('personal'))}</p>${personalHTML(p,false)}
-    <p class="eyebrow">${esc(T('family'))}</p>${fam}
-    <p class="eyebrow">${esc(T('myHistory'))}</p><p class="hint">${esc(T('myHistoryNote'))}</p>
+      <dl>
+        <dt>${esc(T('rcHead'))}</dt><dd>${esc(dispName(byKey(rc.head)))}</dd>
+        <dt>${esc(T('rcMembers'))}</dt><dd>${rc.members}</dd>
+        <dt>${esc(T('rcCat'))}</dt><dd>${esc(tr(rc.cat))}</dd>
+        <dt>${esc(T('rcIncome'))}</dt><dd>${esc(tr(rc.income))}</dd>
+        <dt>${esc(T('rcShop'))}</dt><dd>${esc(tr(rc.shop))}</dd>
+        <dt>${esc(T('rcGrain'))}</dt><dd>${esc(tr(rc.grain))}</dd>
+      </dl></section>
+      <p class="hint">${esc(T('rcNote'))}</p>`:'';
+  $('#profile').innerHTML=`<div class="stack">
+    <div class="topbar">
+      <div class="row"><button id="close">${esc(T('back'))}</button><span class="seg" role="group" aria-label="${esc(T('viewingAs'))}">${roleBtn('patient')}${roleBtn('desk')}${roleBtn('doctor')}</span></div>
+      <div class="langrow langbar" role="group" aria-label="${esc(T('langLabel'))}"></div>
+    </div>
+    <div class="panel"><div class="who"><div class="avatar" style="background:${p.color}">${esc(p.initials)}</div>
+      <div style="min-width:0"><h2>${esc(nm)}</h2>${lang!=='en'?`<div class="hint" lang="en">${esc(p.name)}</div>`:''}<div class="idline"><bdi dir="ltr">ABHA ${esc(p.abha)}</bdi></div>
+      <div class="tags"><span class="tag rt"><i class="dot" style="background:${R.fill}"></i>${esc(T(p.ration))}</span></div></div></div></div>
+    ${statTiles(p)}
+    <div class="stack"><p class="eyebrow" style="margin:0">${esc(T('myCard'))}</p><img class="mycard" id="mycard" alt="${esc(T('myCard'))}"></div>
+    ${rcard}
+    <div class="panel"><p class="eyebrow">${esc(T('myBenefits'))}</p><ul class="clean">${p.schemes.map(s=>`<li class="scheme"><h3>${esc(tr(s.name))}</h3><span class="pill ${s.status}">${esc(T(LBLK[s.label]||'confirm'))}</span><p>${esc(tr(s.why))}</p>${s.bring?`<p class="bring">${esc(tr(s.bring))}</p>`:''}</li>`).join('')}</ul></div>
+    ${allSchemesPanel(p)}
+    <div class="panel"><details class="common" open><summary>${esc(T('common'))}</summary><ul>${COMMON.map(c=>`<li>${esc(tr(c))}</li>`).join('')}</ul></details></div>
+    <div class="panel"><p class="eyebrow">${esc(T('personal'))}</p><dl class="kv">
+      <dt>${esc(T('age'))}</dt><dd>${p.age} · ${esc(T('born'))} <bdi>${esc(tr(p.dob))}</bdi></dd>
+      <dt>${esc(T('sexBlood'))}</dt><dd>${esc(T(sexk))} · <bdi dir="ltr">${esc(p.blood)}</bdi></dd>
+      <dt>${esc(T('address'))}</dt><dd><bdi lang="en">${esc(p.address)}</bdi></dd>
+      <dt>${esc(T('phone'))}</dt><dd><bdi dir="ltr">${esc(tr(p.phone))}</bdi></dd>
+      <dt>${esc(T('allergies'))}</dt><dd>${esc(tr(p.allergies))}</dd></dl></div>
+    <div class="panel"><p class="eyebrow">${esc(T('family'))}</p>${fam}</div>
+    <div class="panel"><p class="eyebrow">${esc(T('myHistory'))}</p><p class="hint">${esc(T('myHistoryNote'))}</p>
       ${p.pregnancy?`<p class="note" style="margin-top:10px">${esc(tr(p.pregnancy))}</p>`:''}
       ${lang!=='en'?`<p class="hint" style="margin-top:6px">${esc(T('clinicalNote'))}</p>`:''}
-      <div style="margin-top:6px">${visitsHTML(p)}</div>
-      <p class="eyebrow">${esc(T('curMeds'))}</p>${medsHTML(p.meds.current,false)}
-    ${ctaBar()}`;
+      <div lang="en" dir="ltr" style="margin-top:8px">${p.visits.map(v=>`<div class="visit${v.upcoming?' upcoming':''}"><time>${esc(v.date)}</time><div><b>${esc(v.what)}</b><span>${esc(v.place)}</span>${v.note?`<span>${esc(v.note)}</span>`:''}</div></div>`).join('')}</div>
+      <p class="eyebrow" style="margin-top:14px">${esc(T('curMeds'))}</p><div class="meds" lang="en" dir="ltr">${p.meds.current.map(m=>`<div class="med"><b>${esc(m.n)}</b><small>${esc(m.d)}</small><small>${esc(m.s)}</small></div>`).join('')}</div></div>
+  </div>`;
   renderLangs();
   const k=p.key+'-'+lang;
   const put=u=>{const im=$('#mycard');if(im&&current===p)im.src=u;};
   if(cardCache[k])put(cardCache[k]);else drawCard(p).then(c=>{cardCache[k]=c.toDataURL('image/png');put(cardCache[k]);}).catch(()=>{});
 }
+
 const LBLK={'Active':'active','Needs document':'needs','Confirm':'confirm','Suggest':'suggest'};
 function renderProfile(){
   if(role==='patient')return renderPatientView();
-  const p=current,nm=dispName(p),first=nm.split(' ')[0];
-  const fam=p.family.length?`<ul class="clean fam">${p.family.map(f=>{const fp=byKey(f.key);return `<li><span><b>${esc(dispName(fp))}</b> · <span class="hint">${esc(tr(f.rel))}</span></span><button class="chip" data-open="${f.key}">${esc(T('open'))} · ${esc(tr(f.tag))}</button></li>`;}).join('')}</ul>`:`<p class="note">${esc(tr(p.familyNote))}</p>`;
+  const p=current,R=RATION[p.ration],nm=dispName(p),first=nm.split(' ')[0],sexk=p.sex.toLowerCase();
+  const fam=p.family.length?`<ul class="clean fam">${p.family.map(f=>{const fp=byKey(f.key);return `<li><span><b>${esc(dispName(fp))}</b> · ${esc(tr(f.rel))}</span><button class="chip" data-open="${f.key}">${esc(T('open'))} · ${esc(tr(f.tag))}</button></li>`;}).join('')}</ul>`:`<p class="note">${esc(tr(p.familyNote))}</p>`;
   let clin;
   if(role==='desk')clin=`<div class="locked"><div class="lockicon">${lockSVG}</div><p>${esc(T('deskLocked'))}</p></div>`;
   else if(!consented)clin=`<div class="locked"><div class="lockicon">${lockSVG}</div><p><b>${esc(T('askApprove',{n:first}))}</b> ${esc(T('openOnce'))}</p><div class="row"><button class="primary" id="fp">${esc(T('fpBtn'))}</button><button id="otp">${esc(T('otpBtn'))}</button></div><div id="otpbox"></div></div>`;
   else clin=`<p class="consentok">${esc(T('approved',{n:first}))}</p>
     ${p.pregnancy?`<p class="note" style="margin-top:10px">${esc(tr(p.pregnancy))}</p>`:''}
-    <p class="eyebrow">${esc(T('visits'))}</p>${visitsHTML(p)}
-    <p class="eyebrow">${esc(T('curMeds'))}</p>${medsHTML(p.meds.current,false)}
-    <p class="eyebrow">${esc(T('pastMeds'))}</p>${medsHTML(p.meds.past,true)}`;
-  $('#profile').innerHTML=`${detailTop(p)}
-    <p class="eyebrow">${esc(T('schemesFor',{n:first}))}</p>${statTiles(p)}
-    <div class="panel" style="margin-top:22px">${schemeRows(p.schemes)}<p class="hint" style="margin-top:12px">${esc(T('flags'))}</p></div>
-    <p class="eyebrow">${esc(T('personal'))}</p>${personalHTML(p,true)}
-    <p class="eyebrow">${esc(T('family'))}</p>${fam}
-    <p class="eyebrow"></p>${commonList(false)}
-    <p class="eyebrow">${esc(T('history'))}</p>${clin}
-    ${ctaBar()}`;
+    ${lang!=='en'?`<p class="hint" style="margin-top:10px">${esc(T('clinicalNote'))}</p>`:''}
+    <p class="eyebrow" style="margin-top:14px">${esc(T('visits'))}</p>
+    <div lang="en" dir="ltr">${p.visits.map(v=>`<div class="visit${v.upcoming?' upcoming':''}"><time>${esc(v.date)}</time><div><b>${esc(v.what)}</b><span>${esc(v.place)}</span>${v.note?`<span>${esc(v.note)}</span>`:''}</div></div>`).join('')}</div>
+    <p class="eyebrow" style="margin-top:14px">${esc(T('curMeds'))}</p><div class="meds" lang="en" dir="ltr">${p.meds.current.map(m=>`<div class="med"><b>${esc(m.n)}</b><small>${esc(m.d)}</small><small>${esc(m.s)}</small></div>`).join('')}</div>
+    <p class="eyebrow" style="margin-top:14px">${esc(T('pastMeds'))}</p><div class="meds" lang="en" dir="ltr">${p.meds.past.map(m=>`<div class="med past"><b>${esc(m.n)}</b><small>${esc(m.d)}</small><small>${esc(m.s)}</small></div>`).join('')}</div>`;
+  $('#profile').innerHTML=`<div class="stack">
+    <div class="topbar">
+      <div class="row"><button id="close">${esc(T('next'))}</button><span class="hint">${esc(T('closesIn')).replace('{t}','<b id="timer" dir="ltr" style="font-variant-numeric:tabular-nums">2:00</b>')}</span></div>
+      <div class="row"><span class="hint">${esc(T('viewingAs'))}</span><span class="seg" role="group" aria-label="${esc(T('viewingAs'))}">${roleBtn('patient')}<button data-role="desk" aria-pressed="${role==='desk'}">${esc(T('desk'))}</button><button data-role="doctor" aria-pressed="${role==='doctor'}">${esc(T('doctor'))}</button></span></div>
+    </div>
+    <div class="panel"><div class="who"><div class="avatar" style="background:${p.color}">${esc(p.initials)}</div>
+      <div style="min-width:0"><h2>${esc(nm)}</h2>${lang!=='en'?`<div class="hint" lang="en">${esc(p.name)}</div>`:''}<div class="idline"><bdi dir="ltr">ABHA ${esc(p.abha)}</bdi></div>
+      <div class="tags"><span class="tag ok">${esc(T('verified'))}</span><span class="tag rt"><i class="dot" style="background:${R.fill}"></i>${esc(T(p.ration))}</span></div></div></div></div>
+    ${statTiles(p)}
+    <div class="panel"><p class="eyebrow">${esc(T('personal'))}</p><dl class="kv">
+      <dt>${esc(T('age'))}</dt><dd>${p.age} · ${esc(T('born'))} <bdi>${esc(tr(p.dob))}</bdi></dd>
+      <dt>${esc(T('sexBlood'))}</dt><dd>${esc(T(sexk))} · <bdi dir="ltr">${esc(p.blood)}</bdi></dd>
+      <dt>${esc(T('address'))}</dt><dd><bdi lang="en">${esc(p.address)}</bdi></dd>
+      <dt>${esc(T('phone'))}</dt><dd><bdi dir="ltr">${esc(tr(p.phone))}</bdi><br><small class="hint">${esc(tr(p.phoneNote))}</small></dd>
+      <dt>${esc(T('ration'))}</dt><dd><span class="row" style="gap:6px"><i class="swatch" style="background:${R.fill}"></i>${esc(T(p.ration))}</span></dd>
+      <dt>${esc(T('work'))}</dt><dd>${esc(tr(p.occupation))}</dd>
+      <dt>${esc(T('allergies'))}</dt><dd>${esc(tr(p.allergies))}</dd></dl></div>
+    <div class="panel"><p class="eyebrow">${esc(T('family'))}</p>${fam}</div>
+    <div class="panel"><p class="eyebrow">${esc(T('schemesFor',{n:first}))}</p><ul class="clean">${p.schemes.map(s=>`<li class="scheme"><h3>${esc(tr(s.name))}</h3><span class="pill ${s.status}">${esc(T(LBLK[s.label]||'confirm'))}</span><p>${esc(tr(s.why))}</p>${s.bring?`<p class="bring">${esc(tr(s.bring))}</p>`:''}</li>`).join('')}</ul>
+      <p class="hint" style="margin-top:10px">${esc(T('flags'))}</p></div>
+    <div class="panel"><details class="common"><summary>${esc(T('common'))}</summary><ul>${COMMON.map(c=>`<li>${esc(tr(c))}</li>`).join('')}</ul></details></div>
+    <div class="panel"><p class="eyebrow">${esc(T('history'))}</p>${clin}</div>
+  </div>`;
   tick();
 }
 $('#profile').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.id==='close'||t.id==='close2')return closePatient();
+  if(t.id==='close')return closePatient();
   if(t.dataset.role){role=t.dataset.role;if(role==='patient'){clearInterval(timer);setLang(patientLang);}else{startTimer();setLang('en');}return;}
   if(t.dataset.open){openPatient(byKey(t.dataset.open));return;}
   if(t.id==='fp'){$('#otpbox').innerHTML='<div class="fp">'+fpSVG+'</div>';setTimeout(()=>{consented=true;renderProfile();},1000);return;}
@@ -934,11 +811,11 @@ async function drawCard(p){
   // header band
   x.fillStyle='#FFFFFF';x.fillRect(0,0,W,88);x.fillStyle='#EEF1F6';x.fillRect(40,87,W-80,2);
   x.textBaseline='middle';x.fillStyle='#4A8FE3';x.font=`700 34px ${CD}`;x.fillText('ABHA Health ID',40,45);
-  if(reg){const w=x.measureText('ABHA Health ID').width;x.fillStyle='#1A2238';x.font=`600 24px ${CS}`;x.fillText(T('cardTitle'),40+w+18,47);}
-  x.font=`500 15px ${CM}`;x.textAlign='right';x.fillStyle='#7D869C';x.fillText('DEMO CARD · NOT OFFICIAL',W-40,45);x.textAlign='left';
+  if(reg){const w=x.measureText('ABHA Health ID').width;x.fillStyle='#1E2034';x.font=`600 24px ${CS}`;x.fillText(T('cardTitle'),40+w+18,47);}
+  x.font=`500 15px ${CM}`;x.textAlign='right';x.fillStyle='#80859A';x.fillText('DEMO CARD · NOT OFFICIAL',W-40,45);x.textAlign='left';
   // ration colour band
   const BH=86;x.fillStyle=R.fill;x.fillRect(0,H-BH,W,BH);
-  if(p.ration==='white'){x.fillStyle='#E6EAF2';x.fillRect(0,H-BH,W,2);}
+  if(p.ration==='white'){x.fillStyle='#EDEFF4';x.fillRect(0,H-BH,W,2);}
   x.fillStyle=R.ink;x.font=`600 15px ${CS}`;x.fillText(cardLbl('ration'),40,H-BH/2-14);
   const col=reg?T(p.ration+'S')+' · '+UI[p.ration+'S'][0]:UI[p.ration+'S'][0];
   x.font=`700 28px ${CD}`;x.fillText(col,40,H-BH/2+14);
@@ -949,22 +826,22 @@ async function drawCard(p){
   x.fillStyle='#FFFFFF';x.font=`700 46px ${CD}`;x.textAlign='center';x.fillText(p.initials,PX+PW/2,PY+90);x.textAlign='left';
   // QR: short payload → version 1 (21 modules) → big modules that read easily off a screen or a photo
   const QS=268,QB=QS+48,QX=W-40-QB,QY=112;
-  x.fillStyle='#FFFFFF';rr(x,QX,QY,QB,QB,14);x.fill();x.strokeStyle='#E6EAF2';x.lineWidth=2;x.stroke();
+  x.fillStyle='#FFFFFF';rr(x,QX,QY,QB,QB,14);x.fill();x.strokeStyle='#EDEFF4';x.lineWidth=2;x.stroke();
   const q=qrcode(0,'M');q.addData(QR_SHORT+p.key);q.make();const n=q.getModuleCount(),m=Math.floor(QS/n),qs=m*n,qx=Math.round(QX+(QB-qs)/2),qy=Math.round(QY+(QB-qs)/2);
   x.fillStyle='#000000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(qx+k*m,qy+r*m,m,m);
   // text column
   const TX=PX+PW+28,TW=QX-24-TX;
-  x.textBaseline='alphabetic';x.fillStyle='#1A2238';
+  x.textBaseline='alphabetic';x.fillStyle='#1E2034';
   const ns=fit(x,p.name,`700 {s}px ${CD}`,36,TW,22);x.font=`700 ${ns}px ${CD}`;x.fillText(p.name,TX,PY+30);
   let y=PY+30;
   if(reg){const rn=dispName(p);const rs=fit(x,rn,`600 {s}px ${CS}`,26,TW,16);x.font=`600 ${rs}px ${CS}`;x.fillStyle='#4A8FE3';y+=36;x.fillText(rn,TX,y);}
-  x.fillStyle='#78819A';const sl=`${T(p.sex.toLowerCase())} · ${T('born')} ${tr(p.dob)}`;const ss=fit(x,sl,`400 {s}px ${CS}`,19,TW,13);x.font=`400 ${ss}px ${CS}`;y+=34;x.fillText(sl,TX,y);
+  x.fillStyle='#80859A';const sl=`${T(p.sex.toLowerCase())} · ${T('born')} ${tr(p.dob)}`;const ss=fit(x,sl,`400 {s}px ${CS}`,19,TW,13);x.font=`400 ${ss}px ${CS}`;y+=34;x.fillText(sl,TX,y);
   y+=reg?38:44;x.font=`600 13px ${CS}`;x.fillText(cardLbl('address'),TX,y);
-  x.fillStyle='#1A2238';x.font=`400 18px ${CS}`;wrap(x,p.address,TX,y+26,TW,25,reg?2:3);
+  x.fillStyle='#1E2034';x.font=`400 18px ${CS}`;wrap(x,p.address,TX,y+26,TW,25,reg?2:3);
   // ABHA number
-  x.fillStyle='#78819A';x.font=`600 13px ${CS}`;x.fillText(cardLbl('abhaNo'),PX,PY+PH+46);
-  x.fillStyle='#1A2238';const as=fit(x,p.abha,`600 {s}px ${CM}`,36,QX-24-PX,22);x.font=`600 ${as}px ${CM}`;x.fillText(p.abha,PX,PY+PH+88);
-  x.fillStyle='#78819A';const sa=T('scanAt');const sz=fit(x,sa,`600 {s}px ${CS}`,14,QB,10);x.font=`600 ${sz}px ${CS}`;x.textAlign='center';x.fillText(sa,QX+QB/2,QY+QB+28);x.textAlign='left';
+  x.fillStyle='#80859A';x.font=`600 13px ${CS}`;x.fillText(cardLbl('abhaNo'),PX,PY+PH+46);
+  x.fillStyle='#1E2034';const as=fit(x,p.abha,`600 {s}px ${CM}`,36,QX-24-PX,22);x.font=`600 ${as}px ${CM}`;x.fillText(p.abha,PX,PY+PH+88);
+  x.fillStyle='#80859A';const sa=T('scanAt');const sz=fit(x,sa,`600 {s}px ${CS}`,14,QB,10);x.font=`600 ${sz}px ${CS}`;x.textAlign='center';x.fillText(sa,QX+QB/2,QY+QB+28);x.textAlign='left';
   x.restore();
   return c;
 }
@@ -983,36 +860,24 @@ async function buildCards(force){
 /* ---------------- language switch + start ---------------- */
 function renderLangs(){const h=LANGS.map(([c,n])=>`<button lang="${c}" data-l="${c}" aria-pressed="${c===lang}">${n}</button>`).join('');document.querySelectorAll('.langbar').forEach(el=>{el.innerHTML=h;});}
 document.addEventListener('click',e=>{const b=e.target.closest('.langbar [data-l]');if(b&&b.dataset.l!==lang)setLang(b.dataset.l,true);});
-let userMode='desk',patientLang='en';
-function setMode(m,save){userMode=['desk','doctor','patient'].includes(m)?m:'desk';if(save){try{localStorage.setItem('abha-mode',userMode);}catch(e){}}
+let userMode='staff',patientLang='en';
+function setMode(m,save){userMode=m==='patient'?'patient':'staff';if(save){try{localStorage.setItem('abha-mode',userMode);}catch(e){}}
   document.querySelectorAll('#modeseg [data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===userMode)));
   $('#scanlangs').hidden=userMode!=='patient';setLang(userMode==='patient'?patientLang:'en');}
-function renderHome(){
-  const m=userMode;
-  $('#hi').textContent=T(m==='patient'?'hiPatient':m==='doctor'?'hiDoctor':'hiDesk');
-  $('#hisub').textContent=T(m==='patient'?'subPatient':m==='doctor'?'subDoctor':'subDesk');
-  $('#meav').innerHTML=m==='patient'?IC.patient:(m==='doctor'?'DR':'HD');
-}
-document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-mode]');if(b&&!b.closest('#profile')){setMode(b.dataset.mode,true);return;}
-  const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return;}
-  if(e.target.closest('#openscan'))return openScanner();
-  if(e.target.closest('#scanback,#scanclose'))return closeScanner();
-  if(e.target.closest('#tomanual')){closeScanner();$('#manual').focus();}
-});
+$('#modeseg').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode,true);});
 function setLang(l,save){
   lang=LI[l]!=null?l:'en';const h=document.documentElement;h.lang=lang;h.dir=lang==='ur'?'rtl':'ltr';
   if(save){patientLang=lang;try{localStorage.setItem('abha-lang',lang);}catch(e){}}
   document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=T(el.dataset.i);});
   document.querySelectorAll('[data-ph]').forEach(el=>{el.placeholder=T(el.dataset.ph);});
-  renderLangs();renderChips();renderHome();if(!$('#view-schemes').hidden)renderSchemesView();
+  renderLangs();renderChips();
   if(!$('#vfoff').hidden&&offState)showOff(offState.tk,offState.xk,offState.btn);
   if(msgState)setMsg(msgState.k,msgState.ok,msgState.n);
   if(statusState)setStatus(statusState.kind,statusState.k);
   if(current)renderProfile();
   built=false;if(!$('#view-cards').hidden)buildCards();
 }
-let savedMode='staff';try{patientLang=localStorage.getItem('abha-lang')||'en';savedMode=localStorage.getItem('abha-mode')||'desk';if(savedMode==='staff')savedMode='desk';}catch(e){}
+let savedMode='staff';try{patientLang=localStorage.getItem('abha-lang')||'en';savedMode=localStorage.getItem('abha-mode')||'staff';}catch(e){}
 if(LI[patientLang]==null)patientLang='en';
 setMode(savedMode,false);
 route();
