@@ -1,0 +1,6 @@
+{
+  "name": "healthcare",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" }
+}
