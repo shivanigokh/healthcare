@@ -1,5 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light"></head><body style="margin:0">
-<title>ABHA Seva SMS</title>
+<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body><title>ABHA Seva SMS</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -66,6 +65,7 @@ button:focus-visible,.chip:focus-visible{outline:3px solid var(--blue);outline-o
 .head .tvlink{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--blue);background:var(--field);flex:none}
 /* token screen: one hospital, today, every token visible at once, grouped by time slot */
 body.tvmode{background:#fff;overflow:hidden}
+body.pickmode{background:#fff}
 .tv{height:100svh;display:flex;flex-direction:column;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));padding-block:16px 12px;gap:14px}
 .tvh{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .tvbrand{font-size:24px;font-weight:700;letter-spacing:-.02em}
@@ -113,6 +113,22 @@ body.tvmode{background:#fff;overflow:hidden}
 .bcast .lines{display:flex;flex-direction:column;gap:2px}
 .bcast .l{font-size:17px;font-weight:600;opacity:.55;transition:opacity .2s}
 .bcast .l.on{opacity:1}
+.bcast .stop{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:999px;padding:7px 13px;background:rgba(255,255,255,.2);color:#fff;cursor:pointer;flex:none}
+.tvdept{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+.tvdept b{font-size:18px;color:var(--navy)}
+.tvdept span{font-size:15px;color:var(--muted)}
+.tvdept .rm{background:var(--navy);color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:3px 11px}
+/* department picker: one screen per OPD department */
+.pick{min-height:100svh;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));padding-block:22px;display:flex;flex-direction:column;gap:18px;max-width:1200px;margin:0 auto}
+.pick p{margin:0;color:var(--muted);font-size:15px;max-width:62ch}
+.pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.dcard{display:flex;flex-direction:column;gap:6px;text-align:start;font:inherit;border:1px solid var(--line);border-radius:18px;padding:16px;background:#fff;color:var(--ink);cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.dcard:hover,.dcard:focus-visible{border-color:var(--blue);box-shadow:0 0 0 3px rgba(74,143,227,.2);outline:none}
+.dcard .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dcard b{font-size:18px;color:var(--navy)}
+.dcard .rm{font-size:12px;font-weight:700;color:var(--blue);background:#EAF2FD;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.dcard .loc{font-size:14px;color:var(--muted)}
+.dcard .st{font-size:13px;font-weight:600;color:var(--ink);margin-top:4px}
 .toast{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:600;font-size:16px;border-radius:999px;padding:11px 20px;box-shadow:0 12px 30px rgba(30,58,110,.3);animation:pop .25s ease-out;z-index:5;max-width:calc(100% - 32px);text-align:center}
 @media (max-width:1100px){.slots{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}}
 @media (max-width:820px){body.tvmode{overflow:auto}.tv{height:auto;min-height:100svh}.tvmain{grid-template-columns:1fr}.slots{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:auto;overflow:visible}.tvmain{overflow:visible}.tvclock{margin-left:0;text-align:start}}
@@ -127,8 +143,8 @@ body.tvmode{background:#fff;overflow:hidden}
     <p>A simulation of the SMS helpline. Text your ABHA number, get a numbered menu, and reply with a number. Same replies, same length, as the real bot.</p>
     <p>Tap a suggestion under the chat, or type your own reply. Send <b>L</b> any time to switch language: English, मराठी, हिंदी, اردو, ગુજરાતી.</p>
     <p class="note">Demo ABHA numbers: 91-4021-7735-<b>0019</b> (Santosh), <b>0027</b> (Meena, pregnant), <b>0035</b> (Gangadhar, 74). All records are made up.</p>
-    <p>All three demo patients go to <b>Sassoon General Hospital, Pune</b>. Booking a time today (2) or asking for a walk-in token (1) puts the token on the hospital's display. Open this page on your laptop and choose <b>Token screen</b>.</p>
-    <button class="screenbtn" type="button" data-go="#screen">Token screen</button>
+    <p>All three demo patients go to <b>Sassoon General Hospital, Pune</b>. Booking a time today (2) or asking for a walk-in token (1) puts the token on that department's display. Open this page on your laptop, choose <b>Token screens</b>, then the department.</p>
+    <button class="screenbtn" type="button" data-go="#screen">Token screens</button>
   </div>
 
   <div class="phone" role="application" aria-label="SMS conversation with ABHA Seva">
@@ -153,9 +169,9 @@ body.tvmode{background:#fff;overflow:hidden}
 <section id="screenView" hidden>
   <div class="tv">
     <header class="tvh">
-      <div><div class="tvbrand">Sassoon General Hospital, Pune</div><div class="tvsub">OPD token display · ओपीडी टोकन · ओपीडी टोकन</div></div>
+      <div><div class="tvbrand">Sassoon General Hospital, Pune</div><div class="tvdept"><b id="tvDeptEn"></b><span id="tvDeptLoc"></span><span class="rm" id="tvRoom"></span></div></div>
       <div class="tvclock"><b id="tvClock">--:--</b><span id="tvDate"></span></div>
-      <div class="tvact"><button type="button" id="tvDemo">Add demo patients</button><button type="button" id="tvReset" class="danger">Clear day</button><button type="button" id="tvMute">Sound on</button><button type="button" id="tvNext" class="primary" disabled>Call next ▸</button></div>
+      <div class="tvact"><button type="button" data-go="#screen">All departments</button><button type="button" id="tvDemo">Add demo patients</button><button type="button" id="tvReset" class="danger">Clear day</button><button type="button" id="tvMute">Sound on</button><button type="button" id="tvNext" class="primary" disabled>Call next ▸</button></div>
     </header>
     <div class="tvmain">
       <section class="now" id="nowCard" aria-live="assertive" aria-label="Now serving">
@@ -170,7 +186,16 @@ body.tvmode{background:#fff;overflow:hidden}
     <footer class="tvfoot"><span class="legend"><span><i style="background:#1E3A6E"></i>Now</span><span><i style="background:#F5F6FA;box-shadow:inset 0 0 0 1px #DADDE5"></i>Waiting</span><span><i style="background:#EAF2FD;box-shadow:inset 0 0 0 2px #4A8FE3"></i>Just booked</span><span><i style="background:#fff;box-shadow:inset 0 0 0 1px #DADDE5;opacity:.5"></i>Done</span></span><span id="waitCount"></span><span class="live" id="tvMode"><i></i>Connecting…</span><a href="#">Show SMS phone</a></footer>
   </div>
   <div class="toast" id="toast" role="status" hidden></div>
-  <div class="bcast" id="bcast" role="status" hidden><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><div class="lines" id="bcastLines"></div></div>
+  <div class="bcast" id="bcast" role="status" hidden><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><div class="lines" id="bcastLines"></div><button type="button" class="stop" id="bcastStop" hidden>Stop</button></div>
+</section>
+
+<section id="pickView" hidden>
+  <div class="pick">
+    <div><div class="tvbrand">Sassoon General Hospital, Pune</div><div class="tvsub">OPD token screens · ओपीडी टोकन स्क्रीन · ओपीडी टोकन स्क्रीन</div></div>
+    <p>Each department has its own display outside its room. Open the one this laptop is standing in for. Patients booked from the SMS phone appear only on their department's screen.</p>
+    <div class="pickgrid" id="pickGrid"></div>
+    <div class="tvfoot"><span class="live" id="pickMode"><i></i>Connecting…</span><a href="#">Show SMS phone</a></div>
+  </div>
 </section>
 
 <script type="module">
@@ -955,13 +980,13 @@ function localStore() {
 }
 const SLOTS = [["0900", "9:00 AM"], ["0930", "9:30 AM"], ["1000", "10:00 AM"], ["1030", "10:30 AM"], ["1100", "11:00 AM"], ["1130", "11:30 AM"], ["1200", "12:00 PM"], ["1230", "12:30 PM"], ["1300", "1:00 PM"], ["2359", "Walk-in"]];
 async function issueToken(kind, { slotIdx, deptIdx }) {
-  const day = todayKey(), all = await store.list(day), p = PATIENTS[st.key];
+  const day = todayKey(), all = (await store.list(day)).filter((t) => t.deptIdx === deptIdx), p = PATIENTS[st.key];
   const slot = kind === "walkin" ? "2359" : SLOTS[slotIdx][0];
   const inSlot = all.filter((t) => t.slot === slot);
   const pos = inSlot.reduce((m, t) => Math.max(m, t.pos || 0), 0) + 1;
   const code = kind === "walkin" ? `W-${String(pos).padStart(2, "0")}` : `${slotIdx + 1}${String(pos).padStart(2, "0")}`;
   const ahead = all.filter((t) => t.status === "waiting" && t.slot < slot).length + inSlot.filter((t) => t.status === "waiting").length;
-  await store.add(`${day}-${code}`, { code, pos, slot, kind, deptIdx, name: `${p.first} ${p.name.split(" ")[1][0]}.`, day, createdAt: Date.now(), status: "waiting", by: DEVICE });
+  await store.add(`${day}-d${deptIdx + 1}-${code}`, { code, pos, slot, kind, deptIdx, name: `${p.first} ${p.name.split(" ")[1][0]}.`, day, createdAt: Date.now(), status: "waiting", by: DEVICE });
   return { code, ahead, room: deptIdx + 1 };
 }
 
@@ -984,57 +1009,120 @@ async function pushBot(make) {
   busy = false;
 }
 
-/* ---------------- token screen ---------------- */
+/* ---------------- token screens: one per department (#screen-1 … #screen-8), picker at #screen ---------------- */
 const $ = (id) => document.getElementById(id);
 const ROOM = { en: (n) => `Room ${n}`, mr: (n) => `खोली ${n}`, hi: (n) => `कमरा ${n}` };
-const DEPT_MR = ["सामान्य औषधोपचार", "शस्त्रक्रिया", "गरोदरपण व महिला", "ज्येष्ठ नागरिक", "बाल आरोग्य", "डोळे", "दंत", "कान, नाक, घसा"];
-const DEMO = [ // imaginary patients booked for today at this hospital: [slot index, name, department index]
-  [0, "Asha Pawar", 0], [0, "Ravi Shinde", 5], [1, "Sunita More", 2], [1, "Imran Shaikh", 0], [2, "Prakash Kale", 1], [2, "Lata Deshmukh", 3],
-  [3, "Nikhil Gaikwad", 7], [3, "Farida Khan", 6], [4, "Vaishali Jadhav", 4], [5, "Mahesh Patil", 0], [6, "Pooja Kulkarni", 2], [7, "Sanjay Bhosale", 1], [8, "Kavita Joshi", 5],
-];
-let unsubScreen = null, known = null, lastList = [], lastNowId = null, soundOn = true, calling = false, resetArmed = 0;
+const deptMr = (i) => WORDS[DEPTS[i][1]]?.[0] || DEPTS[i][1], deptHi = (i) => WORDS[DEPTS[i][1]]?.[1] || DEPTS[i][1];
+const NAMES = ["Asha Pawar", "Ravi Shinde", "Sunita More", "Imran Shaikh", "Prakash Kale", "Lata Deshmukh", "Nikhil Gaikwad", "Farida Khan", "Vaishali Jadhav", "Mahesh Patil",
+  "Pooja Kulkarni", "Sanjay Bhosale", "Kavita Joshi", "Ganesh Wagh", "Rekha Salunkhe", "Ajay Chavan", "Shabana Sayyed", "Vinod Thorat", "Meera Kamble", "Dattatray Mane",
+  "Snehal Karande", "Arif Mulla", "Ujwala Ghule", "Rohit Bhise", "Anjali Phadke", "Kiran Lokhande", "Nasreen Inamdar", "Balu Sonawane", "Priya Nikam", "Tukaram Jagtap",
+  "Shweta Dalvi", "Yusuf Pathan", "Mangal Kadam", "Sachin Raut", "Jyoti Waghmare", "Abhay Gore", "Rupali Sawant", "Iqbal Bagwan", "Sarika Pawar", "Hemant Ingle"];
+const DEMO_SLOTS = [0, 0, 1, 2, 3, 5, 7]; // imaginary patients per department, booked for today at these times
+let unsubScreen = null, known = null, lastList = [], lastNowId = null, soundOn = true, calling = false, resetArmed = 0, curDept = -1;
 const highlight = new Set();
 const order = (a, b) => (a.slot < b.slot ? -1 : a.slot > b.slot ? 1 : (a.pos || 0) - (b.pos || 0));
+const inDept = (list, d = curDept) => list.filter((t) => t.deptIdx === d);
 let toastTimer = null;
 function toast(msg) { const el = $("toast"); el.textContent = msg; el.hidden = false; el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 5000); }
 
-/* announcement in English, Marathi and Hindi (spoken when a voice exists; always shown) */
+/* announcement in English, Marathi and Hindi.
+   1st choice: Claude voices (tts capability), which speak Marathi and Hindi in any Chromium browser.
+   Fallback: the browser's own voices; with no Hindi/Marathi voice installed, the en-IN voice reads a romanised version.
+   Numbers are spelled out digit by digit in each language so nothing is read as "two hundred and one". */
+const DIG = {
+  en: ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"],
+  mr: ["शून्य", "एक", "दोन", "तीन", "चार", "पाच", "सहा", "सात", "आठ", "नऊ"],
+  hi: ["शून्य", "एक", "दो", "तीन", "चार", "पाँच", "छह", "सात", "आठ", "नौ"],
+  mrR: ["shoonya", "ek", "don", "teen", "chaar", "paach", "saha", "saat", "aath", "nau"],
+  hiR: ["shoonya", "ek", "do", "teen", "chaar", "paanch", "chhah", "saat", "aath", "nau"],
+};
+const spell = (code, k) => { const w = /^W/.test(code), d = code.replace(/\D/g, "").split("").map((c) => DIG[k][+c]).join(" "); return (w ? (k === "en" ? "walk in " : k.endsWith("R") ? "walk-in " : "वॉक-इन ") : "") + d; };
+function announcement(t) {
+  const r = String(t.deptIdx + 1), code = t.code, show = code.replace("W-", "W ");
+  return [
+    { lang: "en-IN", tts: "en", show: `Token number ${show}, please go to Room ${r}.`, say: `Token number ${spell(code, "en")}. Please go to room ${spell(r, "en")}.`, roman: null },
+    { lang: "mr-IN", tts: "mr", show: `टोकन क्रमांक ${show}, कृपया खोली क्रमांक ${r} मध्ये जा.`, say: `टोकन क्रमांक ${spell(code, "mr")}. कृपया खोली क्रमांक ${spell(r, "mr")} मध्ये जा.`, roman: `Token kramaank ${spell(code, "mrR")}. Krupaya kholi kramaank ${spell(r, "mrR")} madhye jaa.` },
+    { lang: "hi-IN", tts: "hi", show: `टोकन नंबर ${show}, कृपया कमरा नंबर ${r} में जाइए.`, say: `टोकन नंबर ${spell(code, "hi")}. कृपया कमरा नंबर ${spell(r, "hi")} में जाइए.`, roman: `Token number ${spell(code, "hiR")}. Kripya kamra number ${spell(r, "hiR")} mein jaaiye.` },
+  ];
+}
+let tts = null, ttsBlocked = false, bEls = [], bHide = null;
 let voices = [];
 const loadVoices = () => { try { voices = speechSynthesis.getVoices(); } catch {} };
 try { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; } catch {}
 const pickVoice = (code) => voices.find((v) => v.lang?.replace("_", "-").toLowerCase() === code.toLowerCase()) || voices.find((v) => v.lang?.toLowerCase().startsWith(code.slice(0, 2)));
-function broadcast(t) {
-  const room = t.deptIdx + 1, num = t.code.replace("W-", "W ");
-  const lines = [
-    { lang: "en-IN", text: `Token number ${num}, please go to Room ${room}.` },
-    { lang: "mr-IN", text: `टोकन क्रमांक ${num}, कृपया खोली क्रमांक ${room} मध्ये जा.` },
-    { lang: "hi-IN", text: `टोकन नंबर ${num}, कृपया कमरा नंबर ${room} में जाइए.` },
-  ];
-  const box = $("bcast"), host = $("bcastLines"); host.innerHTML = "";
-  const els = lines.map((l) => { const d = document.createElement("div"); d.className = "l"; d.lang = l.lang; d.textContent = l.text; host.append(d); return d; });
-  box.hidden = false;
-  let i = 0, done = false;
-  const finish = () => { if (done) return; done = true; els.forEach((e) => e.classList.remove("on")); setTimeout(() => { box.hidden = true; }, 2500); };
+const mark = (i) => bEls.forEach((e, k) => e.classList.toggle("on", k === i));
+const endBanner = () => { mark(-1); $("bcastStop").hidden = true; clearTimeout(bHide); bHide = setTimeout(() => { $("bcast").hidden = true; }, 2500); };
+(async () => {
+  try { tts = (await window.claude?.use?.("tts")) || null; } catch { tts = null; }
+  if (!tts) return;
+  tts.onLine(({ id }) => { if (id != null) mark(+id); });
+  tts.onState(({ state, reason }) => {
+    if (state !== "idle") { $("bcastStop").hidden = false; return; }
+    if (reason === "not_granted" || reason === "unavailable") ttsBlocked = reason === "not_granted";
+    if (reason !== "replaced") endBanner();
+  });
+})();
+function browserSpeak(lines) {
+  let i = 0;
   const next = () => {
-    els.forEach((e) => e.classList.remove("on"));
-    if (i >= lines.length) return finish();
-    const l = lines[i], el = els[i++]; el.classList.add("on");
+    if (i >= lines.length) return endBanner();
+    const l = lines[i]; mark(i++);
     if (!soundOn || !("speechSynthesis" in window)) return setTimeout(next, 2200);
     try {
-      const u = new SpeechSynthesisUtterance(l.text); u.lang = l.lang; u.rate = 0.9;
-      const v = pickVoice(l.lang) || (l.lang === "mr-IN" ? pickVoice("hi-IN") : null); if (v) u.voice = v;
+      let v = pickVoice(l.lang) || (l.lang === "mr-IN" ? pickVoice("hi-IN") : null), text = l.say;
+      if (!v && l.roman) { v = pickVoice("en-IN") || pickVoice("en-GB") || pickVoice("en-US"); text = l.roman; } // no Devanagari voice: read it romanised
+      const u = new SpeechSynthesisUtterance(text); u.lang = v?.lang || (text === l.roman ? "en-IN" : l.lang); u.rate = 0.9; if (v) u.voice = v;
       let moved = false; const go = () => { if (!moved) { moved = true; setTimeout(next, 350); } };
-      u.onend = go; u.onerror = go; setTimeout(go, 9000);
+      u.onend = go; u.onerror = go; setTimeout(go, 12000);
       speechSynthesis.speak(u);
     } catch { setTimeout(next, 2200); }
   };
-  try { speechSynthesis.cancel(); } catch {}
+  $("bcastStop").hidden = !soundOn;
   next();
 }
+function broadcast(t) { // called straight from the Call-next click / key press, so speech is allowed to start
+  const lines = announcement(t);
+  const box = $("bcast"), host = $("bcastLines"); host.innerHTML = ""; clearTimeout(bHide);
+  bEls = lines.map((l) => { const d = document.createElement("div"); d.className = "l"; d.lang = l.lang; d.textContent = l.show; host.append(d); return d; });
+  box.hidden = false;
+  try { speechSynthesis.cancel(); } catch {}
+  if (!soundOn) return browserSpeak(lines);
+  if (tts && !ttsBlocked) {
+    mark(0); $("bcastStop").hidden = false;
+    tts.speak(lines.map((l, i) => ({ text: l.say, language: l.tts, voice: "airy", rate: 0.92, id: String(i) }))).catch((e) => {
+      const c = e?.code;
+      if (c === "not_granted") { ttsBlocked = true; endBanner(); return; } // viewer switched reading aloud off: respect it, text stays on screen
+      if (c === "stopped") return;
+      browserSpeak(lines); // unavailable, rate limited, network or gesture problem: use the browser's voice
+    });
+    return;
+  }
+  browserSpeak(lines);
+}
+$("bcastStop").addEventListener("click", () => { try { tts?.stop(); } catch {} try { speechSynthesis.cancel(); } catch {} endBanner(); });
 
-function renderScreen(list) {
-  lastList = list;
-  const sorted = [...list].sort(order);
+function renderPicker(list) {
+  const g = $("pickGrid"); g.innerHTML = "";
+  DEPTS.forEach((d, i) => {
+    const mine = inDept(list, i), w = mine.filter((t) => t.status === "waiting").length;
+    const now = mine.filter((t) => t.status === "called").sort((a, b) => (b.calledAt || 0) - (a.calledAt || 0))[0];
+    const b = document.createElement("button"); b.type = "button"; b.className = "dcard";
+    const top = document.createElement("div"); top.className = "top";
+    const n = document.createElement("b"); n.textContent = d[1];
+    const rm = document.createElement("span"); rm.className = "rm"; rm.textContent = ROOM.en(i + 1);
+    top.append(n, rm);
+    const loc = document.createElement("div"); loc.className = "loc"; loc.textContent = `${deptMr(i)} · ${deptHi(i)}`;
+    const s = document.createElement("div"); s.className = "st"; s.textContent = mine.length ? `${w} waiting${now ? ` · now ${now.code}` : ""}` : "No tokens yet";
+    b.append(top, loc, s);
+    b.addEventListener("click", () => { location.hash = `#screen-${i + 1}`; });
+    g.append(b);
+  });
+}
+function renderScreen(all) {
+  lastList = all;
+  renderPicker(all);
+  if (curDept < 0) return;
+  const list = inDept(all), sorted = [...list].sort(order);
   if (known) for (const t of sorted) if (!known.has(t.id) && t.kind !== "demo") {
     highlight.add(t.id); toast(`New booking · ${t.code} · ${t.name} · ${SLOTS.find((s) => s[0] === t.slot)?.[1] || ""}`);
     setTimeout(() => { highlight.delete(t.id); renderScreen(lastList); }, 10000);
@@ -1044,8 +1132,8 @@ function renderScreen(list) {
   const now = sorted.filter((t) => t.status === "called").sort((a, b) => (b.calledAt || 0) - (a.calledAt || 0))[0];
   $("nowCode").textContent = now ? now.code : "—";
   $("nowName").textContent = now ? now.name : list.length ? "Waiting to start" : "No tokens yet today";
-  $("nowRoom").hidden = !now; if (now) $("nowRoom").textContent = `${ROOM.en(now.deptIdx + 1)} · ${ROOM.mr(now.deptIdx + 1)} · ${ROOM.hi(now.deptIdx + 1)}`;
-  $("nowDept").textContent = now ? `${DEPTS[now.deptIdx][1]} · ${DEPT_MR[now.deptIdx]}` : list.length ? "Press “Call next” to call the first token" : "Add demo patients, or book from the SMS phone";
+  $("nowRoom").hidden = !now; if (now) $("nowRoom").textContent = `${ROOM.en(curDept + 1)} · ${ROOM.mr(curDept + 1)} · ${ROOM.hi(curDept + 1)}`;
+  $("nowDept").textContent = now ? `${DEPTS[curDept][1]} · ${deptMr(curDept)}` : list.length ? "Press “Call next” to call the first token" : "Add demo patients, or book this department from the SMS phone";
   if (now && now.id !== lastNowId) { if (lastNowId !== null) { const c = $("nowCard"); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); } lastNowId = now.id; }
   else if (lastNowId === null) lastNowId = now ? now.id : "";
   const host = $("slots"); host.innerHTML = "";
@@ -1061,7 +1149,7 @@ function renderScreen(list) {
       el.className = "tk" + (t.status === "called" && now?.id === t.id ? " now" : t.status !== "waiting" ? " done" : highlight.has(t.id) ? " new" : "");
       const c = document.createElement("div"); c.className = "c"; c.textContent = t.code;
       const n = document.createElement("div"); n.className = "n"; n.textContent = t.name;
-      const d = document.createElement("div"); d.className = "d"; d.textContent = `${ROOM.en(t.deptIdx + 1)} · ${DEPTS[t.deptIdx][1]}`;
+      const d = document.createElement("div"); d.className = "d"; d.textContent = t.kind === "walkin" ? "Walk-in" : t.kind === "demo" ? "Booked" : "Booked by SMS";
       el.append(c, n, d); card.append(el);
     }
     host.append(card);
@@ -1071,7 +1159,7 @@ function renderScreen(list) {
 }
 function startScreen() {
   if (unsubScreen) return;
-  const mode = $("tvMode"), label = (txt, off) => { mode.className = "live" + (off ? " off" : ""); mode.lastChild.textContent = txt; };
+  const label = (txt, off) => { for (const id of ["tvMode", "pickMode"]) { const m = $(id); m.className = "live" + (off ? " off" : ""); m.lastChild.textContent = txt; } };
   label(store.shared ? "Connecting…" : "This browser only. Open the published page while signed in to sync with your phone", !store.shared);
   const slow = setTimeout(() => label("Can't reach the queue yet. Retrying…", true), 10000);
   unsubScreen = store.subscribe(todayKey(), (list, meta) => {
@@ -1080,39 +1168,41 @@ function startScreen() {
   }, () => { clearTimeout(slow); label("Queue unavailable. Reload the page to try again", true); });
 }
 async function callNext() {
-  if (calling) return; calling = true; $("tvNext").disabled = true;
+  if (calling || curDept < 0) return;
+  const s = [...inDept(lastList)].sort(order), nx = s.find((t) => t.status === "waiting");
+  if (!nx) return;
+  calling = true; $("tvNext").disabled = true;
+  broadcast(nx); // start the announcement inside the click itself
   try {
-    const s = [...(await store.list(todayKey()))].sort(order);
     for (const t of s.filter((t) => t.status === "called")) await store.update(t.id, { status: "done" });
-    const nx = s.find((t) => t.status === "waiting");
-    if (nx) { await store.update(nx.id, { status: "called", calledAt: Date.now() }); broadcast(nx); }
+    await store.update(nx.id, { status: "called", calledAt: Date.now() });
   } catch (e) { toast("Couldn't update the queue. Try again."); }
   calling = false; renderScreen(lastList);
 }
 $("tvNext").addEventListener("click", callNext);
-addEventListener("keydown", (e) => { if (location.hash === "#screen" && (e.key === "n" || e.key === "N") && !e.repeat) callNext(); });
-$("tvMute").addEventListener("click", (e) => { soundOn = !soundOn; e.currentTarget.textContent = soundOn ? "Sound on" : "Sound off"; if (!soundOn) try { speechSynthesis.cancel(); } catch {} });
+addEventListener("keydown", (e) => { if (curDept >= 0 && !$("screenView").hidden && (e.key === "n" || e.key === "N") && !e.repeat) callNext(); });
+$("tvMute").addEventListener("click", (e) => { soundOn = !soundOn; e.currentTarget.textContent = soundOn ? "Sound on" : "Sound off"; if (!soundOn) { try { tts?.stop(); } catch {} try { speechSynthesis.cancel(); } catch {} } });
 $("tvDemo").addEventListener("click", async (e) => {
-  const b = e.currentTarget; b.disabled = true; b.textContent = "Adding…";
+  const b = e.currentTarget, d = curDept; if (d < 0) return; b.disabled = true; b.textContent = "Adding…";
   try {
-    const day = todayKey(), have = new Set((await store.list(day)).map((t) => t.name));
+    const day = todayKey(), mine = inDept(await store.list(day), d), have = new Set(mine.map((t) => t.name));
     const posBySlot = {};
-    for (const t of await store.list(day)) posBySlot[t.slot] = Math.max(posBySlot[t.slot] || 0, t.pos || 0);
+    for (const t of mine) posBySlot[t.slot] = Math.max(posBySlot[t.slot] || 0, t.pos || 0);
     let k = 0;
-    for (const [si, full, di] of DEMO) {
-      const name = `${full.split(" ")[0]} ${full.split(" ")[1][0]}.`; if (have.has(name)) continue;
+    for (const [j, si] of DEMO_SLOTS.entries()) {
+      const full = NAMES[(d * 5 + j) % NAMES.length], name = `${full.split(" ")[0]} ${full.split(" ")[1][0]}.`; if (have.has(name)) continue;
       const slot = SLOTS[si][0], pos = (posBySlot[slot] = (posBySlot[slot] || 0) + 1);
       const code = `${si + 1}${String(pos).padStart(2, "0")}`;
-      await store.add(`${day}-${code}`, { code, pos, slot, kind: "demo", deptIdx: di, name, day, createdAt: Date.now() + k++, status: "waiting", by: "demo" });
+      await store.add(`${day}-d${d + 1}-${code}`, { code, pos, slot, kind: "demo", deptIdx: d, name, day, createdAt: Date.now() + k++, status: "waiting", by: "demo" });
     }
   } catch { toast("Couldn't add demo patients."); }
   b.disabled = false; b.textContent = "Add demo patients";
 });
 $("tvReset").addEventListener("click", async (e) => {
-  const b = e.currentTarget;
+  const b = e.currentTarget, d = curDept;
   if (Date.now() - resetArmed > 4000) { resetArmed = Date.now(); b.textContent = "Tap again to clear"; setTimeout(() => { if (Date.now() - resetArmed >= 4000) b.textContent = "Clear day"; }, 4100); return; }
   resetArmed = 0; b.textContent = "Clearing…";
-  try { for (const t of await store.list(todayKey())) await store.remove(t.id); } catch { toast("Couldn't clear the queue."); }
+  try { for (const t of inDept(await store.list(todayKey()), d)) await store.remove(t.id); } catch { toast("Couldn't clear the queue."); }
   b.textContent = "Clear day"; lastNowId = null;
 });
 const tick = () => {
@@ -1122,14 +1212,21 @@ const tick = () => {
 };
 tick(); setInterval(tick, 15000);
 
-/* ---------------- views: #screen is the token screen, anything else the phone ---------------- */
+/* ---------------- views: #screen = department picker, #screen-N = that department's display, anything else the phone ---------------- */
 document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.go; }));
 function route() {
-  const scr = location.hash === "#screen";
-  $("phoneView").hidden = scr; $("screenView").hidden = !scr; document.body.classList.toggle("tvmode", scr);
-  if (scr) startScreen();
+  const h = location.hash, m = h.match(/^#screen-([1-8])$/), pick = h === "#screen" || (/^#screen-/.test(h) && !m);
+  const d = m ? +m[1] - 1 : -1;
+  $("phoneView").hidden = !!(m || pick); $("screenView").hidden = !m; $("pickView").hidden = !pick;
+  document.body.classList.toggle("tvmode", !!m); document.body.classList.toggle("pickmode", pick);
+  if (d !== curDept) { curDept = d; known = null; lastNowId = null; highlight.clear(); $("bcast").hidden = true; }
+  if (m) {
+    $("tvDeptEn").textContent = `${DEPTS[d][1]} OPD`; $("tvDeptLoc").textContent = `${deptMr(d)} · ${deptHi(d)}`;
+    $("tvRoom").textContent = `${ROOM.en(d + 1)} · ${ROOM.mr(d + 1)}`;
+    document.title = `${DEPTS[d][1]} OPD · Token screen`;
+  } else document.title = "ABHA Seva SMS";
+  if (m || pick) { startScreen(); renderScreen(lastList); }
 }
 addEventListener("hashchange", route); route();
 </script>
-
 </body></html>
