@@ -61,15 +61,62 @@ button:focus-visible,.chip:focus-visible{outline:3px solid var(--blue);outline-o
   .status{display:none}
   .head{padding-top:calc(10px + env(safe-area-inset-top,0px))}
 }
+.side .screenbtn{background:var(--navy);color:#fff;border-color:var(--navy)}
+.head .tvlink{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--blue);background:var(--field);flex:none}
+/* token screen */
+body.tvmode{background:#fff}
+.tv{min-height:100svh;display:flex;flex-direction:column;padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px));padding-block:20px 18px;gap:20px}
+.tvh{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.tvbrand{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.tvbrand span{font-weight:500;color:var(--muted);font-size:18px;margin-left:8px}
+.tvsub{font-size:13px;color:var(--muted);margin-top:2px}
+.tvclock{margin-left:auto;font-size:34px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--navy)}
+.tvact{display:flex;gap:8px;flex-wrap:wrap}
+.tvact button{font:inherit;font-weight:600;font-size:14px;border-radius:12px;padding:12px 16px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.tvact .primary{background:var(--blue);border-color:var(--blue);color:#fff;padding:12px 22px;box-shadow:0 8px 20px rgba(74,143,227,.3)}
+.tvact .primary:disabled{background:#C9D6EA;border-color:#C9D6EA;box-shadow:none;cursor:default}
+.tvact .danger{color:#E5446D}
+.tvmain{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;min-height:0}
+.now{background:var(--navy);color:#fff;border-radius:28px;padding:32px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;position:relative;overflow:hidden}
+.nowlbl{font-size:16px;font-weight:600;letter-spacing:.12em;opacity:.75}
+.nowcode{font-size:clamp(84px,13vw,190px);font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.nowname{font-size:clamp(22px,2.6vw,34px);font-weight:600}
+.nowmeta{font-size:clamp(16px,1.6vw,22px);opacity:.8}
+.now.flash::after{content:"";position:absolute;inset:0;background:#4A8FE3;animation:nowflash 1.2s ease-out forwards}
+@keyframes nowflash{0%{opacity:.85}100%{opacity:0}}
+.next{display:flex;flex-direction:column;gap:12px;min-height:0}
+.nextlbl{display:flex;justify-content:space-between;align-items:baseline;font-size:18px;font-weight:600}
+.nextlbl b{font-size:14px;color:var(--muted);font-weight:600}
+#nextList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.tk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;border:1px solid var(--line);border-radius:18px;padding:14px 18px;background:#fff;transition:background .4s}
+.tk .c{font-size:30px;font-weight:700;color:var(--blue);font-variant-numeric:tabular-nums;min-width:108px}
+.tk .n{font-size:17px;font-weight:600}
+.tk .d{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.tk .pill{font-size:12px;font-weight:700;color:#fff;background:var(--blue);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.tk.new{background:#EAF2FD;border-color:#CFE0F8;animation:pop .3s ease-out}
+.tk:first-child .c{color:var(--navy)}
+.empty{color:var(--muted);font-size:15px;margin:6px 0}
+.tvfoot{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.tvfoot b{color:var(--ink)}
+.tvfoot a{margin-left:auto;color:var(--blue);font-weight:600;text-decoration:none}
+.live{display:inline-flex;align-items:center;gap:6px}
+.live i{width:8px;height:8px;border-radius:50%;background:#2FB36B}
+.live.off i{background:#E5446D}
+.toast{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--blue);color:#fff;font-weight:600;font-size:17px;border-radius:999px;padding:12px 22px;box-shadow:0 12px 30px rgba(74,143,227,.35);animation:pop .25s ease-out;z-index:5;max-width:calc(100% - 32px);text-align:center}
+@media (max-width:860px){.tvmain{grid-template-columns:1fr}.tvclock{margin-left:0;font-size:26px}.now{padding:24px}}
+@media (prefers-reduced-motion:reduce){.now.flash::after,.tk.new,.toast{animation:none}}
 @media (prefers-reduced-motion:reduce){.msg{animation:none}.typing i{animation:none;opacity:.6}.chat{scroll-behavior:auto}}
 </style>
 
+<section id="phoneView">
 <div class="stage">
   <div class="side">
     <h1>ABHA Seva over SMS</h1>
     <p>A simulation of the SMS helpline. Text your ABHA number, get a numbered menu, and reply with a number. Same replies, same length, as the real bot.</p>
     <p>Tap a suggestion under the chat, or type your own reply. Send <b>L</b> any time to switch language: English, मराठी, हिंदी, اردو, ગુજરાતી.</p>
     <p class="note">Demo ABHA numbers: 91-4021-7735-<b>0019</b> (Santosh), <b>0027</b> (Meena, pregnant), <b>0035</b> (Gangadhar, 74). All records are made up.</p>
+    <p>Booking an appointment (2) or asking for a token (1) puts a token on the hospital's queue screen. Open this page on your laptop and choose <b>Token screen</b>.</p>
+    <button class="screenbtn" type="button" data-go="#screen">Token screen</button>
   </div>
 
   <div class="phone" role="application" aria-label="SMS conversation with ABHA Seva">
@@ -78,6 +125,7 @@ button:focus-visible,.chip:focus-visible{outline:3px solid var(--blue);outline-o
       <span class="back" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>
       <div class="av" aria-hidden="true">AS</div>
       <div class="who"><b>ABHA Seva</b><small>SMS · +91 90040 14477 · <span id="demoW">demo</span></small></div>
+      <a class="tvlink" href="#screen" aria-label="Open the token screen" title="Token screen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></a>
       <button class="reset" id="reset" type="button">Restart</button>
     </div>
     <div class="chat" id="chat" aria-live="polite"><div class="day">Today</div></div>
@@ -88,6 +136,32 @@ button:focus-visible,.chip:focus-visible{outline:3px solid var(--blue);outline-o
     </form>
   </div>
 </div>
+</section>
+
+<section id="screenView" hidden>
+  <div class="tv">
+    <header class="tvh">
+      <div><div class="tvbrand">ABHA Seva <span>OPD queue · ओपीडी रांग</span></div><div class="tvsub">Tokens booked by SMS appear here as soon as they are issued</div></div>
+      <div class="tvclock" id="tvClock" aria-label="Time">--:--</div>
+      <div class="tvact"><button type="button" id="tvSound">Sound off</button><button type="button" id="tvReset" class="danger">Clear queue</button><button type="button" id="tvNext" class="primary" disabled>Call next ▸</button></div>
+    </header>
+    <div class="tvmain">
+      <section class="now" id="nowCard" aria-live="assertive" aria-label="Now serving">
+        <div class="nowlbl">NOW SERVING · आता क्रमांक</div>
+        <div class="nowcode" id="nowCode">—</div>
+        <div class="nowname" id="nowName">Waiting for the first patient</div>
+        <div class="nowmeta" id="nowMeta">Press “Call next” to call a waiting token</div>
+      </section>
+      <section class="next" aria-label="Up next">
+        <div class="nextlbl"><span>Up next · पुढील</span><b id="waitCount">0 waiting</b></div>
+        <ol id="nextList"></ol>
+        <p class="empty" id="nextEmpty">No one is waiting. Book an appointment from the SMS phone and the token appears here.</p>
+      </section>
+    </div>
+    <footer class="tvfoot"><span>Text <b>ABHA</b> to <b>+91 90040 14477</b> for your token</span><span class="live" id="tvMode"><i></i>Connecting…</span><a href="#">Show SMS phone</a></footer>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+</section>
 
 <script type="module">
 // ABHA Seva — WhatsApp bot (design prototype, demo data only)
@@ -470,6 +544,8 @@ const UI = {
   h104: ["104 Health helpline", "104 आरोग्य हेल्पलाइन", "104 स्वास्थ्य हेल्पलाइन", "104 صحت ہیلپ لائن", "104 આરોગ્ય હેલ્પલાઇન"],
   h14416: ["14416 Tele-MANAS (mental health)", "14416 टेली-मानस (मानसिक आरोग्य)", "14416 टेली-मानस (मानसिक स्वास्थ्य)", "14416 ٹیلی مانس (ذہنی صحت)", "14416 ટેલી-માનસ (માનસિક આરોગ્ય)"],
   sorry: ["Sorry, I didn't get that.", "माफ करा, समजले नाही.", "माफ़ कीजिए, समझ नहीं आया.", "معاف کیجیے، سمجھ نہیں آیا۔", "માફ કરશો, સમજાયું નહીં."],
+  calledYou: ["Your token {c} is being called now. Please go to {k}.", "तुमचा टोकन {c} आता पुकारला जात आहे. कृपया {k} येथे जा.", "आपका टोकन {c} अभी पुकारा जा रहा है. कृपया {k} पर जाएँ.", "آپ کا ٹوکن {c} ابھی پکارا جا رہا ہے۔ براہ کرم {k} پر جائیں۔", "તમારો ટોકન {c} હમણાં બોલાય છે. કૃપા કરી {k} પર જાઓ."],
+  inQueue: ["Ahead of you in the queue: {n}", "रांगेत तुमच्या पुढे: {n}", "कतार में आपसे पहले: {n}", "قطار میں آپ سے پہلے: {n}", "કતારમાં તમારી આગળ: {n}"],
   logout: ["Logged out of ABHA Seva. Send your ABHA number any time to start again.", "ABHA सेवेतून बाहेर पडलात. पुन्हा सुरू करण्यासाठी ABHA क्रमांक पाठवा.", "ABHA सेवा से लॉग आउट. फिर शुरू करने के लिए ABHA नंबर भेजें.", "ABHA سیوا سے لاگ آؤٹ۔ دوبارہ شروع کرنے کے لیے ABHA نمبر بھیجیں۔", "ABHA સેવામાંથી લૉગ આઉટ. ફરી શરૂ કરવા ABHA નંબર મોકલો."],
 };
 
@@ -740,7 +816,7 @@ function smsReply(text, st) {
 const CONTACT = "+919800000002";
 const chat = document.getElementById("chat"), chipsEl = document.getElementById("chips");
 const input = document.getElementById("input"), sendBtn = document.getElementById("send");
-let busy = false, clock = new Date(); clock.setHours(10, 12, 0, 0);
+let busy = false, mB = null, clock = new Date(); clock.setHours(10, 12, 0, 0);
 const hhmm = () => { clock = new Date(clock.getTime() + 20000 + Math.random() * 40000); const h = clock.getHours(), m = String(clock.getMinutes()).padStart(2, "0"); return toNative(st.li, fmtTime(st.li, String(h).padStart(2, "0") + m)); };
 const Wd = (s) => (st.li ? (WORDS[s]?.[st.li - 1] ?? s) : s);
 const SMSW = ["SMS", "SMS", "SMS", "SMS", "SMS"];
@@ -804,6 +880,21 @@ async function send(text) {
   await new Promise((r) => setTimeout(r, 350)); chat.appendChild(typing); chat.scrollTop = chat.scrollHeight;
   const res = smsReply(text, st); st = res.st; chrome();
   let reply = res.text || clean(UI.intro[st.li] + "\n" + UI.langList[0]);
+  const u = toAscii(text).trim().toUpperCase();
+  if (st.key && res.text) {
+    try {
+      const { T } = makeText(st.li);
+      if (/^(1|TOKEN)$/.test(u)) {
+        const { code, ahead } = await issueToken("opd", { dept: "General OPD", slot: "Walk-in, today" });
+        reply = reply.replace(/[AS]-[0-9०-९۰-۹૦-૯]{3}/, toNative(st.li, code));
+        const lines = reply.split("\n"); lines.splice(lines.length - 2, 0, toNative(st.li, T("inQueue", { n: ahead }))); reply = lines.join("\n");
+      } else if ((mB = u.match(/^B([1-8])([A-I])$/))) {
+        const idx = "ABCDEFGHI".indexOf(mB[2]), day = nextWorkingDays(3, true)[Math.floor(idx / 3)], t = ["0930", "1100", "1230"][idx % 3];
+        const { code } = await issueToken("appt", { dept: DEPTS[+mB[1] - 1][1], slot: `${prettyDay(day)}, ${prettyTime(t)}` });
+        const lines = reply.split("\n"); lines.splice(lines.length - 1, 0, toNative(st.li, T("tokenH", { c: code }))); reply = lines.join("\n");
+      }
+    } catch (e) { console.warn("queue write failed", e); }
+  }
   await new Promise((r) => setTimeout(r, 650 + Math.min(900, reply.length * 2)));
   typing.remove(); bubble(reply, "bot"); renderChips(chipsFor(reply));
   busy = false; input.focus({ preventScroll: true });
@@ -814,6 +905,164 @@ document.getElementById("reset").addEventListener("click", () => {
   st = { key: null, li: 0 }; chat.innerHTML = '<div class="day">Today</div>'; chrome(); renderChips(chipsFor(null)); input.value = ""; sendBtn.disabled = true;
 });
 renderChips(chipsFor(null));
+
+/* ---------------- shared token queue: artifact db (syncs phone + laptop), else this browser only ---------------- */
+const todayKey = () => ymd(istNow());
+let DEVICE = null;
+try { DEVICE = localStorage.getItem("abha-device"); if (!DEVICE) { DEVICE = Math.random().toString(36).slice(2, 10); localStorage.setItem("abha-device", DEVICE); } } catch { DEVICE = Math.random().toString(36).slice(2, 10); }
+let db = null;
+try { db = (await window.claude?.use?.("db")) || null; } catch { db = null; }
+const store = db ? dbStore(db) : localStore();
+function dbStore(db) {
+  const col = db.collection("tokens");
+  const map = (snap) => snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  return {
+    shared: true,
+    list: async (day) => map(await col.where("day", "==", day).limit(500).get()),
+    add: (id, doc) => col.doc(id).set(doc),
+    update: (id, patch) => col.doc(id).update(patch),
+    remove: (id) => col.doc(id).delete(),
+    subscribe: (day, cb, onErr) => col.where("day", "==", day).limit(500).onSnapshot((s) => cb(map(s), s.metadata), onErr),
+  };
+}
+function localStore() {
+  const K = "abha-queue"; let mem = [];
+  const ch = "BroadcastChannel" in window ? new BroadcastChannel(K) : null, subs = new Set();
+  const read = () => { try { return JSON.parse(localStorage.getItem(K) || "[]"); } catch { return mem; } };
+  const emit = () => subs.forEach((f) => f());
+  const write = (arr) => { mem = arr; try { localStorage.setItem(K, JSON.stringify(arr)); } catch {} try { ch?.postMessage(1); } catch {} emit(); };
+  if (ch) ch.onmessage = emit;
+  addEventListener("storage", (e) => { if (e.key === K) emit(); });
+  return {
+    shared: false,
+    list: async (day) => read().filter((t) => t.day === day),
+    add: async (id, doc) => write([...read().filter((t) => t.id !== id), { id, ...doc }]),
+    update: async (id, patch) => write(read().map((t) => (t.id === id ? { ...t, ...patch } : t))),
+    remove: async (id) => write(read().filter((t) => t.id !== id)),
+    subscribe: (day, cb) => { const f = () => cb(read().filter((t) => t.day === day), { fromCache: false }); subs.add(f); f(); return () => subs.delete(f); },
+  };
+}
+async function issueToken(kind, info) {
+  const day = todayKey(), all = await store.list(day);
+  const n = all.filter((t) => t.kind === kind).reduce((m, t) => Math.max(m, t.n || 0), 0) + 1;
+  const code = `${kind === "appt" ? "B" : "A"}-${String(n).padStart(3, "0")}`;
+  const p = PATIENTS[st.key], f = FACILITY[p.facility];
+  const ahead = all.filter((t) => t.status === "waiting").length;
+  await store.add(`${day}-${code}`, { code, n, kind, patient: st.key, name: `${p.first} ${p.name.split(" ")[1][0]}.`, dept: info.dept, slot: info.slot,
+    facility: f.short, counter: f.counter, day, createdAt: Date.now(), status: "waiting", by: DEVICE });
+  return { code, ahead };
+}
+
+/* phone: when the screen calls one of this phone's tokens, the bot texts the patient */
+const myStatus = new Map();
+store.subscribe(todayKey(), (list) => {
+  for (const t of list) {
+    if (t.by !== DEVICE) continue;
+    const prev = myStatus.get(t.id); myStatus.set(t.id, t.status);
+    if (prev && prev !== "called" && t.status === "called") pushBot(() => { const { T, W } = makeText(st.li); return toNative(st.li, T("calledYou", { c: t.code, k: W(t.counter) })); });
+  }
+}, () => {});
+async function pushBot(make) {
+  while (busy) await new Promise((r) => setTimeout(r, 300));
+  busy = true;
+  const typing = document.createElement("div"); typing.className = "typing"; typing.innerHTML = "<i></i><i></i><i></i>";
+  chat.appendChild(typing); chat.scrollTop = chat.scrollHeight;
+  await new Promise((r) => setTimeout(r, 900));
+  typing.remove(); const txt = make(); bubble(txt, "bot"); try { navigator.vibrate?.(120); } catch {}
+  busy = false;
+}
+
+/* ---------------- token screen ---------------- */
+const $ = (id) => document.getElementById(id);
+let unsubScreen = null, known = null, lastList = [], lastNowId = null, soundOn = false, actx = null, calling = false, resetArmed = 0;
+const highlight = new Set();
+function chime(freq) {
+  if (!soundOn) return;
+  try { actx = actx || new AudioContext(); const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime;
+    o.type = "sine"; o.frequency.value = freq; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.25, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.7);
+    o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + 0.75); } catch {}
+}
+function announce(t) {
+  if (!soundOn) return;
+  try { const s = new SpeechSynthesisUtterance(`Token ${t.code.replace("-", " ")}. ${t.name}. Please go to ${t.counter}.`); s.lang = "en-IN"; s.rate = 0.9; speechSynthesis.cancel(); speechSynthesis.speak(s); } catch {}
+}
+let toastTimer = null;
+function toast(msg) { const el = $("toast"); el.textContent = msg; el.hidden = false; el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 5000); }
+function renderScreen(list) {
+  lastList = list;
+  const sorted = [...list].sort((a, b) => a.createdAt - b.createdAt);
+  if (known) for (const t of sorted) if (!known.has(t.id)) {
+    highlight.add(t.id); toast(`New token ${t.code} · ${t.name} · ${t.dept}`); chime(660);
+    setTimeout(() => { highlight.delete(t.id); renderScreen(lastList); }, 9000);
+  }
+  known = new Set(sorted.map((t) => t.id));
+  const waiting = sorted.filter((t) => t.status === "waiting");
+  const now = sorted.filter((t) => t.status === "called").sort((a, b) => (b.calledAt || 0) - (a.calledAt || 0))[0];
+  $("nowCode").textContent = now ? now.code : "—";
+  $("nowName").textContent = now ? now.name : "Waiting for the first patient";
+  $("nowMeta").textContent = now ? `${now.counter} · ${now.dept}` : waiting.length ? "Press “Call next” to call the first token" : "No tokens yet today";
+  if (now && now.id !== lastNowId) {
+    if (lastNowId !== null) { const c = $("nowCard"); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); chime(880); announce(now); }
+    lastNowId = now.id;
+  } else if (!now) lastNowId = lastNowId === null ? "" : lastNowId;
+  if (lastNowId === null) lastNowId = "";
+  const ol = $("nextList"); ol.innerHTML = "";
+  for (const t of waiting.slice(0, 8)) {
+    const li = document.createElement("li"); li.className = "tk" + (highlight.has(t.id) ? " new" : "");
+    const c = document.createElement("div"); c.className = "c"; c.textContent = t.code;
+    const mid = document.createElement("div"), n = document.createElement("div"), d = document.createElement("div");
+    n.className = "n"; n.textContent = t.name; d.className = "d"; d.textContent = `${t.dept} · ${t.slot} · ${t.facility}`; mid.append(n, d);
+    li.append(c, mid);
+    if (highlight.has(t.id)) { const p = document.createElement("span"); p.className = "pill"; p.textContent = t.kind === "appt" ? "Just booked" : "New token"; li.append(p); }
+    ol.append(li);
+  }
+  $("waitCount").textContent = `${waiting.length} waiting`;
+  $("nextEmpty").hidden = waiting.length > 0;
+  $("tvNext").disabled = !waiting.length || calling;
+}
+function startScreen() {
+  if (unsubScreen) return;
+  const mode = $("tvMode");
+  mode.className = "live"; mode.lastChild.textContent = store.shared ? "Live · synced with your phone" : "This browser only. Open the published page while signed in to sync with your phone";
+  if (!store.shared) mode.classList.add("off");
+  const slow = setTimeout(() => { mode.classList.add("off"); mode.lastChild.textContent = "Can't reach the queue yet. Retrying…"; }, 10000);
+  unsubScreen = store.subscribe(todayKey(), (list, meta) => {
+    if (!meta || meta.fromCache === false) { clearTimeout(slow); if (store.shared) { mode.className = "live"; mode.lastChild.textContent = "Live · synced with your phone"; } }
+    renderScreen(list);
+  }, () => { clearTimeout(slow); mode.className = "live off"; mode.lastChild.textContent = "Queue unavailable. Reload the page to try again"; });
+}
+$("tvNext").addEventListener("click", callNext);
+async function callNext() {
+  if (calling) return; calling = true; $("tvNext").disabled = true;
+  try {
+    const s = [...(await store.list(todayKey()))].sort((a, b) => a.createdAt - b.createdAt);
+    for (const t of s.filter((t) => t.status === "called")) await store.update(t.id, { status: "done" });
+    const nx = s.find((t) => t.status === "waiting");
+    if (nx) await store.update(nx.id, { status: "called", calledAt: Date.now() });
+  } catch (e) { toast("Couldn't update the queue. Try again."); }
+  calling = false; renderScreen(lastList);
+}
+addEventListener("keydown", (e) => { if (location.hash === "#screen" && (e.key === "n" || e.key === "N") && !e.repeat) callNext(); });
+$("tvSound").addEventListener("click", (e) => { soundOn = !soundOn; e.currentTarget.textContent = soundOn ? "Sound on" : "Sound off"; if (soundOn) { try { actx = actx || new AudioContext(); actx.resume(); } catch {} chime(740); } });
+$("tvReset").addEventListener("click", async (e) => {
+  const b = e.currentTarget;
+  if (Date.now() - resetArmed > 4000) { resetArmed = Date.now(); b.textContent = "Tap again to clear"; setTimeout(() => { if (Date.now() - resetArmed >= 4000) b.textContent = "Clear queue"; }, 4100); return; }
+  resetArmed = 0; b.textContent = "Clearing…";
+  try { for (const t of await store.list(todayKey())) await store.remove(t.id); } catch { toast("Couldn't clear the queue."); }
+  b.textContent = "Clear queue"; lastNowId = null;
+});
+const clockEl = $("tvClock");
+const tick = () => { clockEl.textContent = new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" }); };
+tick(); setInterval(tick, 15000);
+
+/* ---------------- views: #screen is the token screen, anything else the phone ---------------- */
+document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.go; }));
+function route() {
+  const scr = location.hash === "#screen";
+  $("phoneView").hidden = scr; $("screenView").hidden = !scr; document.body.classList.toggle("tvmode", scr);
+  if (scr) startScreen();
+}
+addEventListener("hashchange", route); route();
 </script>
 
 </body></html>
