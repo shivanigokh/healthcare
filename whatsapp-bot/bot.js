@@ -357,3 +357,6 @@ export default async function handler(req) {
   }
   return new Response("ok", { status: 200 });
 }
+
+// shared with the SMS channel (sms.js)
+export { PATIENTS, FACILITY, RATION, CATALOG, DEPTS, MENU, findPatient, hash, istNow, ymd, prettyDay, prettyTime, nextWorkingDays };
