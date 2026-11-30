@@ -74,16 +74,16 @@ body.pickmode{background:#fff}
 .tvclock b{display:block;font-size:30px;font-weight:700;line-height:1.1}
 .tvclock span{font-size:13px;color:var(--muted)}
 .tvact{display:flex;gap:8px;flex-wrap:wrap}
-.tvact button{font:inherit;font-weight:600;font-size:14px;border-radius:12px;padding:11px 15px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink)}
-.tvact .primary{background:var(--blue);border-color:var(--blue);color:#fff;padding:11px 22px;box-shadow:0 8px 20px rgba(74,143,227,.3)}
+.tvfoot .tvact{order:-1}.tvact button{font:inherit;font-weight:600;font-size:13px;border-radius:10px;padding:7px 11px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.tvact .primary{background:var(--blue);border-color:var(--blue);color:#fff;padding:7px 16px;box-shadow:0 8px 20px rgba(74,143,227,.3)}
 .tvact .primary:disabled{background:#C9D6EA;border-color:#C9D6EA;box-shadow:none;cursor:default}
 .tvact .danger{color:#E5446D}
-.board{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,.78fr);gap:14px}
+.board{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
 .col{border-radius:22px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .colh{margin:0;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 20px;color:#fff;font-size:clamp(22px,2.2vw,32px);font-weight:700;letter-spacing:-.01em}
 .colh small{font-size:clamp(13px,1.1vw,16px);font-weight:600;opacity:.85}
 .wait{background:#F3F6FB}.wait .colh{background:var(--navy)}
-.nextrow{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:16px;margin:14px 14px 6px;padding:14px 18px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 3px var(--blue)}
+.nextrow{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;margin:14px 14px 6px;padding:14px 18px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 3px var(--blue)}
 .nextrow.new{animation:pop .35s ease-out}
 .nlbl{font-size:14px;font-weight:800;letter-spacing:.12em;color:var(--blue);display:flex;flex-direction:column}
 .nlbl small{font-size:12px;letter-spacing:0;font-weight:600;color:#5B6B86}
@@ -92,11 +92,12 @@ body.pickmode{background:#fff}
 .nmeta b{font-size:18px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nmeta span{font-size:14px;color:var(--muted)}
 .nextrow.empty .ncode{color:#B0BFD8}
-.wgrid{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:min-content;align-content:start;column-gap:14px;padding:4px 18px 0}
+.wgrid{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:min-content;align-content:start;column-gap:14px;padding:4px 18px 0}
 .wt{display:flex;align-items:baseline;gap:10px;padding:8px 4px;border-bottom:1px dashed #D5DCE8;min-width:0}
 .wt .c{font-size:clamp(30px,2.9vw,44px);font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.05}
 .wt .t{font-size:13px;color:var(--muted);white-space:nowrap}
 .wt.new .c{color:var(--blue)}.wt.new{animation:pop .3s ease-out}
+.hint{padding:0 20px 16px;font-size:15px;color:var(--muted)}.hint:empty{display:none}
 .colfoot{padding:8px 20px 14px;font-size:14px;font-weight:600;color:var(--muted)}
 .go{background:#EEF8F1}.go .colh{background:#1F8A4C}
 .hero{margin:14px;border-radius:18px;background:#1F8A4C;color:#fff;padding:18px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;position:relative;overflow:hidden}
@@ -202,7 +203,7 @@ body.pickmode{background:#fff}
 .dcard .rm{font-size:12px;font-weight:700;color:var(--blue);background:#EAF2FD;border-radius:999px;padding:3px 9px;white-space:nowrap}
 .dcard .loc{font-size:14px;color:var(--muted)}
 .dcard .st{font-size:13px;font-weight:600;color:var(--ink);margin-top:4px}
-.toast{position:fixed;left:50%;bottom:calc(108px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:600;font-size:16px;border-radius:999px;padding:11px 20px;box-shadow:0 12px 30px rgba(30,58,110,.3);animation:pop .25s ease-out;z-index:5;max-width:calc(100% - 32px);text-align:center}
+.toast{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:600;font-size:16px;border-radius:999px;padding:11px 20px;box-shadow:0 12px 30px rgba(30,58,110,.3);animation:pop .25s ease-out;z-index:5;max-width:calc(100% - 32px);text-align:center}
 @media (max-width:1100px){.slots{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}}
 @media (max-width:820px){body.tvmode{overflow:auto}.tv{height:auto;min-height:100svh}.tvmain{grid-template-columns:1fr}.board{grid-template-columns:1fr}.wgrid,.egrid{overflow:visible}.slots{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:auto;overflow:visible}.tvmain{overflow:visible;grid-template-rows:auto}.uprow{flex-wrap:wrap}.tvclock{margin-left:0;text-align:start}}
 @media (prefers-reduced-motion:reduce){.now.flash::after,.tk.new,.toast{animation:none}}
@@ -244,7 +245,6 @@ body.pickmode{background:#fff}
     <header class="tvh">
       <div><div class="tvbrand">Sassoon General Hospital, Pune</div><div class="tvdept"><b id="tvDeptEn"></b><span id="tvDeptLoc"></span><span class="rm" id="tvRoom"></span></div></div>
       <div class="tvclock"><b id="tvClock">--:--</b><span id="tvDate"></span></div>
-      <div class="tvact"><button type="button" data-go="#screen">All departments</button><button type="button" id="tvDemo">Add demo patients</button><button type="button" id="tvReset" class="danger">Clear day</button><button type="button" id="tvMute">Sound on</button><button type="button" id="tvNext" class="primary" disabled>Call next ▸</button></div>
     </header>
     <div class="board">
       <section class="col wait" aria-label="Please wait">
@@ -252,7 +252,6 @@ body.pickmode{background:#fff}
         <div class="nextrow" id="nextRow">
           <div class="nlbl">NEXT<small>पुढील · अगला</small></div>
           <div class="ncode" id="nextCode">—</div>
-          <div class="nmeta"><b id="nextName">No one waiting</b><span id="nextTime"></span></div>
         </div>
         <div class="wgrid" id="waitGrid"></div>
         <div class="colfoot" id="waitMore"></div>
@@ -262,26 +261,15 @@ body.pickmode{background:#fff}
         <div class="hero" id="nowCard">
           <div class="hcode" id="nowCode">—</div>
           <div class="hroom" id="nowRoom"></div>
-          <div class="hname" id="nowName">Waiting to start</div>
         </div>
+        <div class="hint" id="nowName"></div>
         <div class="earlier">
           <div class="elbl">Called earlier · आधी बोलावलेले · पहले बुलाए गए</div>
           <div class="egrid" id="earlierGrid"></div>
-          <div class="miss">Missed your number? Show your SMS at the door of <b id="missRoom">Room 1</b>.</div>
         </div>
       </section>
-      <aside class="col info" aria-label="Queue information">
-        <div class="stat"><b id="statWait">—</b><span>estimated wait for a new patient</span><small id="statWaitSub"></small></div>
-        <div class="stat"><b id="statCount">0</b><span>people waiting · लोक थांबले · लोग प्रतीक्षा में</span></div>
-        <ol class="how">
-          <li><i>1</i><div>Your token number is on your SMS<small>तुमचा टोकन क्रमांक SMS वर आहे</small></div></li>
-          <li><i>2</i><div>When it turns <b class="g">green</b>, go in<small>हिरवा झाला की आत जा</small></div></li>
-          <li><i>3</i><div>We also text you when you are next<small>तुमचा नंबर आला की SMS येईल</small></div></li>
-        </ol>
-      </aside>
     </div>
-    <div class="ticker"><div class="tk2"><span>No queue next time: text your ABHA number to <b>ABHA Seva SMS</b> or give a missed call to <b>14477</b></span><span>पुढच्या वेळी रांग नको: तुमचा ABHA क्रमांक SMS करा किंवा <b>14477</b> वर मिस्ड कॉल द्या</span><span aria-hidden="true">No queue next time: text your ABHA number to <b>ABHA Seva SMS</b> or give a missed call to <b>14477</b></span><span aria-hidden="true">पुढच्या वेळी रांग नको: तुमचा ABHA क्रमांक SMS करा किंवा <b>14477</b> वर मिस्ड कॉल द्या</span></div></div>
-    <footer class="tvfoot"><span id="waitCount"></span><span class="live" id="tvMode"><i></i>Connecting…</span><a href="#">Show SMS phone</a></footer>
+    <footer class="tvfoot"><div class="tvact"><button type="button" data-go="#screen">All departments</button><button type="button" id="tvDemo">Add demo patients</button><button type="button" id="tvReset" class="danger">Clear day</button><button type="button" id="tvMute">Sound on</button><button type="button" id="tvNext" class="primary" disabled>Call next ▸</button></div><span id="waitCount"></span><span class="live" id="tvMode"><i></i>Connecting…</span><a href="#">Show SMS phone</a></footer>
   </div>
   <div class="toast" id="toast" role="status" hidden></div>
   <div class="bcast" id="bcast" role="status" hidden><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><div class="lines" id="bcastLines"></div><button type="button" class="stop" id="bcastStop" hidden>Stop</button></div>
@@ -1235,34 +1223,23 @@ function renderScreen(all) {
   const hero = $("nowCard"); hero.classList.toggle("empty", !now);
   $("nowCode").textContent = now ? now.code : "—";
   $("nowRoom").textContent = now ? `→ ${ROOM.en(R)} · ${ROOM.mr(R)} · ${ROOM.hi(R)}` : "";
-  $("nowName").textContent = now ? now.name : list.length ? "Press “Call next” to call the first token" : "Add demo patients, or book this department from the SMS phone";
+  $("nowName").textContent = now ? "" : list.length ? "Press “Call next” to call the first token" : "Add demo patients, or book this department from the SMS phone";
   if (now && now.id !== lastNowId) { if (lastNowId !== null) { hero.classList.remove("flash"); void hero.offsetWidth; hero.classList.add("flash"); } lastNowId = now.id; }
   else if (lastNowId === null) lastNowId = now ? now.id : "";
   const eg = $("earlierGrid"); eg.innerHTML = "";
-  const earlier = calledList.filter((t) => t !== now).slice(0, 9);
-  if (!earlier.length) { const n = document.createElement("div"); n.className = "enone"; n.textContent = "No one yet"; eg.append(n); }
-  for (const t of earlier) { const el = document.createElement("div"); el.className = "et"; const c = document.createElement("span"); c.className = "c"; c.textContent = t.code; const m = document.createElement("span"); m.className = "t"; m.textContent = minsAgo(t.calledAt); el.append(c, m); eg.append(el); }
-  $("missRoom").textContent = ROOM.en(R);
+  const earlier = calledList.filter((t) => t !== now).slice(0, 6);
+  if (!earlier.length) { const n = document.createElement("div"); n.className = "enone"; n.textContent = "—"; eg.append(n); }
+  for (const t of earlier) { const el = document.createElement("div"); el.className = "et"; const c = document.createElement("span"); c.className = "c"; c.textContent = t.code; el.append(c); eg.append(el); }
   // Please wait
   const nx = waiting[0], nr = $("nextRow");
   nr.classList.toggle("empty", !nx);
   $("nextCode").textContent = nx ? nx.code : "—";
-  $("nextName").textContent = nx ? nx.name : "No one waiting";
-  $("nextTime").textContent = nx ? (nx.slot === "2359" ? "Walk-in · be ready" : `${slotLabel(nx)} · be ready`) : "";
   if (nx && nx.id !== lastNextId) { nr.classList.remove("new"); void nr.offsetWidth; nr.classList.add("new"); }
   lastNextId = nx ? nx.id : null;
   const wg = $("waitGrid"); wg.innerHTML = "";
-  const rest = waiting.slice(1), cap = Math.max(4, Math.floor(((wg.clientHeight || 400) - 4) / 62) * 2), shown = rest.length > cap ? rest.slice(0, cap - 1) : rest;
-  for (const t of shown) { const el = document.createElement("div"); el.className = "wt" + (highlight.has(t.id) ? " new" : ""); const c = document.createElement("span"); c.className = "c"; c.textContent = t.code; const m = document.createElement("span"); m.className = "t"; m.textContent = slotLabel(t); el.append(c, m); wg.append(el); }
+  const rest = waiting.slice(1), cap = Math.max(6, Math.floor(((wg.clientHeight || 400) - 4) / 62) * 3), shown = rest.length > cap ? rest.slice(0, cap - 1) : rest;
+  for (const t of shown) { const el = document.createElement("div"); el.className = "wt" + (highlight.has(t.id) ? " new" : ""); const c = document.createElement("span"); c.className = "c"; c.textContent = t.code; el.append(c); wg.append(el); }
   $("waitMore").textContent = rest.length > shown.length ? `+${rest.length - shown.length} more waiting` : rest.length ? "" : nx ? "No one else waiting" : "";
-  // info panel: wait estimate from the real gaps between calls (fallback 7 min per patient)
-  const times = calledList.map((t) => t.calledAt).sort((a, b) => a - b), gaps = [];
-  for (let i = 1; i < times.length; i++) { const g = (times[i] - times[i - 1]) / 60000; if (g > 0.5 && g < 60) gaps.push(g); }
-  const per = gaps.length >= 2 ? gaps.slice(-6).reduce((a, b) => a + b, 0) / Math.min(6, gaps.length) : 7;
-  const est = Math.round(waiting.length * per);
-  $("statWait").textContent = waiting.length ? (est < 60 ? `~${Math.max(1, est)} min` : `~${Math.floor(est / 60)} h ${est % 60} min`) : "No wait";
-  $("statWaitSub").textContent = `About ${Math.round(per)} min per patient ${gaps.length >= 2 ? "today" : "(typical)"}`;
-  $("statCount").textContent = waiting.length;
   $("waitCount").textContent = `${waiting.length} waiting · ${sorted.filter((t) => t.status === "done").length} seen`;
   $("tvNext").disabled = !waiting.length || calling;
 }
