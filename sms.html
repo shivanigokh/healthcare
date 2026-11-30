@@ -621,6 +621,20 @@ function fmtTime(li, hhmm) {
   const part = PART[li][h < 12 ? 0 : h < 16 ? 1 : 2]; return `${part} ${h % 12 || 12}:${m}`;
 }
 
+// Native digits: Marathi/Hindi ०-९, Urdu ۰-۹, Gujarati ૦-૯. Replies can be typed with either kind.
+const DIGITS = [null, "०१२३४५६७८९", "०१२३४५६७८९", "۰۱۲۳۴۵۶۷۸۹", "૦૧૨૩૪૫૬૭૮૯"];
+const LANG_LINE = "Language: L1 English, L2 मराठी, L3 हिंदी, L4 اردو, L5 ગુજરાતી";
+function toNative(li, s) {
+  if (!li) return s;
+  const d = DIGITS[li];
+  return s.replace(/Rs ?(?=\d)/g, "₹").replace(/\d/g, (c) => d[+c]).replace(toNative.langRe[li], LANG_LINE);
+}
+toNative.langRe = [null, ...DIGITS.slice(1).map((d) => new RegExp(LANG_LINE.replace(/\d/g, (c) => d[+c]).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"))];
+function toAscii(s) {
+  return String(s).replace(/[०-९]/g, (c) => c.charCodeAt(0) - 0x966).replace(/[۰-۹]/g, (c) => c.charCodeAt(0) - 0x6f0)
+    .replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 0x660).replace(/[૦-૯]/g, (c) => c.charCodeAt(0) - 0xae6);
+}
+
 const session = new Map(); // contact -> { key, li } (warm instance); falls back to the SMS thread on httpSMS
 
 /* keep SMS plain: no emoji, Rs instead of ₹, simple punctuation */
@@ -699,9 +713,9 @@ const help = (li, key) => { const { T, W } = makeText(li), f = FACILITY[PATIENTS
    Returns { text, st } — text is null when the SMS isn't meant for the bot (personal texts on the phone are left alone). */
 function smsReply(text, st) {
   st = { key: st?.key || null, li: st?.li || 0 };
-  const t = (text || "").trim(), u = t.toUpperCase(), li = st.li;
+  const t = toAscii(text || "").trim(), u = t.toUpperCase(), li = st.li;
   const { T } = makeText(li), foot = "\n" + T("foot");
-  const out = (s) => ({ text: clean(s), st });
+  const out = (s) => ({ text: toNative(st.li, clean(s)), st });
   let m;
   if ((m = u.match(/^L([1-5])$/))) { st.li = +m[1] - 1; const n = makeText(st.li).T; return out(n("langSet") + "\n" + (st.key ? menuText(st.li, st.key, false) : n("intro"))); }
   if (u === "L" || u === "LANGUAGE" || u === "BHASHA") return out(UI.langList[0]);
@@ -727,7 +741,7 @@ const CONTACT = "+919800000002";
 const chat = document.getElementById("chat"), chipsEl = document.getElementById("chips");
 const input = document.getElementById("input"), sendBtn = document.getElementById("send");
 let busy = false, clock = new Date(); clock.setHours(10, 12, 0, 0);
-const hhmm = () => { clock = new Date(clock.getTime() + 20000 + Math.random() * 40000); const h = clock.getHours(), m = String(clock.getMinutes()).padStart(2, "0"); return fmtTime(st.li, String(h).padStart(2, "0") + m); };
+const hhmm = () => { clock = new Date(clock.getTime() + 20000 + Math.random() * 40000); const h = clock.getHours(), m = String(clock.getMinutes()).padStart(2, "0"); return toNative(st.li, fmtTime(st.li, String(h).padStart(2, "0") + m)); };
 const Wd = (s) => (st.li ? (WORDS[s]?.[st.li - 1] ?? s) : s);
 const SMSW = ["SMS", "SMS", "SMS", "SMS", "SMS"];
 function chrome() {
@@ -745,29 +759,29 @@ function bubble(text, who) {
   const m = document.createElement("div"); m.className = `msg ${who}`;
   const rtl = /[\u0600-\u06FF]/.test(text); m.dir = rtl ? "rtl" : "ltr";
   for (const line of text.split("\n")) {
-    const d = document.createElement("div"), mm = line.match(/^(\s*)(\d{1,2}|B\d[A-I]?|S\d{1,2}|L)(\s.*)$/);
+    const d = document.createElement("div"), mm = line.match(/^(\s*)([0-9۰-۹]{1,2}|B[0-9۰-۹][A-I]?|S[0-9۰-۹]{1,2}|L)(\s.*)$/);
     if (mm && rtl) { const c = document.createElement("bdi"); c.textContent = mm[2]; d.append(mm[1], c, mm[3]); } else d.textContent = line || "\u00a0";
     m.appendChild(d);
   } chat.appendChild(m);
   const meta = document.createElement("div"); meta.className = `meta ${who}`;
-  meta.textContent = who === "me" ? `${hhmm()} · ${Wd("Delivered")}` : `${hhmm()} · ${parts(text)} SMS`;
+  meta.textContent = who === "me" ? `${hhmm()} · ${Wd("Delivered")}` : `${hhmm()} · ${toNative(st.li, String(parts(text)))} SMS`;
   chat.appendChild(meta);
   chat.scrollTop = chat.scrollHeight;
 }
 function chipsFor(reply) {
-  const demo = [["0019", Wd("Santosh")], ["0027", Wd("Meena")], ["0035", Wd("Gangadhar")]];
+  const demo = [["0019", Wd("Santosh")], ["0027", Wd("Meena")], ["0035", Wd("Gangadhar")]].map(([c, n]) => [toNative(st.li, c), n]);
   if (!reply) return [["ABHA", Wd("Start")], ...demo, ...LANG_CHIPS];
   if (/^Language: L1/.test(reply)) return LANG_CHIPS;
   if (!st.key) return [...demo, ...LANG_CHIPS];
   const out = [];
   for (const line of reply.split("\n")) {
-    const m = line.match(/^(\d|B\d[A-I]?|S\d{1,2}|L) (.+?)(:.*)?$/);
+    const D = "[0-9०-९۰-۹૦-૯]", m = line.match(new RegExp(`^(${D}|B${D}[A-I]?|S${D}{1,2}|L) (.+?)(:.*)?$`));
     if (m) out.push([m[1], m[2]]);
   }
   const T = (k) => UI[k][st.li] || UI[k][0];
-  if (/\b6\b/.test(reply.split("\n").slice(-2, -1)[0] || "") && !out.some(([c]) => c === "6")) out.push(["6", T("m6")]);
-  if (!out.length) out.push(["2", T("m2")], ["5", T("m5")]);
-  if (!out.some(([c]) => c === "0")) out.push(["0", T("foot").replace(/^0=/, "")]);
+  if (/\b6\b/.test(toAscii(reply.split("\n").slice(-2, -1)[0] || "")) && !out.some(([c]) => toAscii(c) === "6")) out.push([toNative(st.li, "6"), T("m6")]);
+  if (!out.length) out.push([toNative(st.li, "2"), T("m2")], [toNative(st.li, "5"), T("m5")]);
+  if (!out.some(([c]) => toAscii(c) === "0")) out.push([toNative(st.li, "0"), T("foot").replace(/^[^=]*=/, "")]);
   if (!out.some(([c]) => c === "L")) out.push(["L", T("mL")]);
   out.push(["EXIT", Wd("Log out")]);
   return out;

@@ -10,7 +10,7 @@
 //   HTTPSMS_SIGNING_KEY  the signing key you typed when creating the webhook (optional but recommended)
 
 import { PATIENTS, FACILITY, RATION, DEPTS, findPatient, hash, istNow, ymd, nextWorkingDays } from "./bot.js";
-import { LANGS, UI, WORDS, SCHEMES, MY_SCHEMES, BRING, fmtDay, fmtDate, fmtTime } from "./sms-i18n.js";
+import { LANGS, UI, WORDS, SCHEMES, MY_SCHEMES, BRING, fmtDay, fmtDate, fmtTime, toNative, toAscii } from "./sms-i18n.js";
 
 const env = (k) => (globalThis.Deno?.env?.get?.(k)) ?? (globalThis.process?.env?.[k]) ?? "";
 const API = "https://api.httpsms.com/v1";
@@ -92,9 +92,9 @@ const help = (li, key) => { const { T, W } = makeText(li), f = FACILITY[PATIENTS
    Returns { text, st } — text is null when the SMS isn't meant for the bot (personal texts on the phone are left alone). */
 export function smsReply(text, st) {
   st = { key: st?.key || null, li: st?.li || 0 };
-  const t = (text || "").trim(), u = t.toUpperCase(), li = st.li;
+  const t = toAscii(text || "").trim(), u = t.toUpperCase(), li = st.li;
   const { T } = makeText(li), foot = "\n" + T("foot");
-  const out = (s) => ({ text: clean(s), st });
+  const out = (s) => ({ text: toNative(st.li, clean(s)), st });
   let m;
   if ((m = u.match(/^L([1-5])$/))) { st.li = +m[1] - 1; const n = makeText(st.li).T; return out(n("langSet") + "\n" + (st.key ? menuText(st.li, st.key, false) : n("intro"))); }
   if (u === "L" || u === "LANGUAGE" || u === "BHASHA") return out(UI.langList[0]);

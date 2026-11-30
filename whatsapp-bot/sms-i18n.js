@@ -213,3 +213,17 @@ export function fmtTime(li, hhmm) {
   if (!li) { const ap = h >= 12 ? "PM" : "AM"; return `${h % 12 || 12}:${m} ${ap}`; }
   const part = PART[li][h < 12 ? 0 : h < 16 ? 1 : 2]; return `${part} ${h % 12 || 12}:${m}`;
 }
+
+// Native digits: Marathi/Hindi ०-९, Urdu ۰-۹, Gujarati ૦-૯. Replies can be typed with either kind.
+const DIGITS = [null, "०१२३४५६७८९", "०१२३४५६७८९", "۰۱۲۳۴۵۶۷۸۹", "૦૧૨૩૪૫૬૭૮૯"];
+const LANG_LINE = "Language: L1 English, L2 मराठी, L3 हिंदी, L4 اردو, L5 ગુજરાતી";
+export function toNative(li, s) {
+  if (!li) return s;
+  const d = DIGITS[li];
+  return s.replace(/Rs ?(?=\d)/g, "₹").replace(/\d/g, (c) => d[+c]).replace(toNative.langRe[li], LANG_LINE);
+}
+toNative.langRe = [null, ...DIGITS.slice(1).map((d) => new RegExp(LANG_LINE.replace(/\d/g, (c) => d[+c]).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"))];
+export function toAscii(s) {
+  return String(s).replace(/[०-९]/g, (c) => c.charCodeAt(0) - 0x966).replace(/[۰-۹]/g, (c) => c.charCodeAt(0) - 0x6f0)
+    .replace(/[٠-٩]/g, (c) => c.charCodeAt(0) - 0x660).replace(/[૦-૯]/g, (c) => c.charCodeAt(0) - 0xae6);
+}
