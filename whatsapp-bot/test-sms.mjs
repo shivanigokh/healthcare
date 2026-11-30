@@ -15,10 +15,10 @@ async function sms(text, from = ME, label) {
   console.log(`\n>>> ${label || text}   [${r.status}]`);
   if (!sent.length) console.log("(no reply)");
   for (const s of sent) {
-    const nonGsm = s.content.match(/[^\n\r -~]/g);
-    const parts = Math.ceil(s.content.length / 153);
-    console.log(s.content + `\n   — ${s.content.length} chars, ${parts} SMS${nonGsm ? " ⚠ non-GSM: " + [...new Set(nonGsm)].join("") : ""}`);
-    if (nonGsm || parts > 4) warnings++;
+    const uni = /[^\n\r -~]/.test(s.content), n = [...s.content].length;
+    const parts = uni ? (n <= 70 ? 1 : Math.ceil(n / 67)) : (n <= 160 ? 1 : Math.ceil(n / 153));
+    console.log(s.content + `\n   — ${n} chars, ${parts} SMS${uni ? " (Unicode)" : ""}`);
+    if ((!uni && parts > 4) || parts > 8 || /\{[a-z]\}/.test(s.content)) warnings++;
   }
 }
 await sms("Your OTP is 123456", "VM-HDFCBK", "bank OTP from a shortcode (should be ignored)");
@@ -27,5 +27,10 @@ await sms("ABHA");
 await sms("91-4021-7735-0019");
 for (const k of ["1", "2", "B2", "B2C", "3", "4", "5", "6", "S5", "7", "8", "9", "0", "xyz"]) await sms(k);
 await sms("0035"); await sms("7");
+await sms("L3"); await sms("5"); await sms("S5"); await sms("1");
+await sms("L4"); await sms("7");
+await sms("L2"); await sms("0027"); await sms("5"); await sms("6"); await sms("B3"); await sms("B3A");
+await sms("L5"); await sms("9");
+await sms("L1");
 await sms("EXIT"); await sms("1", ME, "1 after EXIT (should be ignored)");
-console.log(warnings ? `\n⚠ ${warnings} replies use non-GSM characters or more than 4 SMS` : "\n✅ All replies plain GSM text, 4 SMS or fewer.");
+console.log(warnings ? `\n⚠ ${warnings} replies too long or with unfilled placeholders` : "\n✅ All replies within limits, no unfilled placeholders.");

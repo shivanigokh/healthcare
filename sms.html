@@ -68,7 +68,7 @@ button:focus-visible,.chip:focus-visible{outline:3px solid var(--blue);outline-o
   <div class="side">
     <h1>ABHA Seva over SMS</h1>
     <p>A simulation of the SMS helpline. Text your ABHA number, get a numbered menu, and reply with a number. Same replies, same length, as the real bot.</p>
-    <p>Tap a suggestion under the chat, or type your own reply.</p>
+    <p>Tap a suggestion under the chat, or type your own reply. Send <b>L</b> any time to switch language: English, मराठी, हिंदी, اردو, ગુજરાતી.</p>
     <p class="note">Demo ABHA numbers: 91-4021-7735-<b>0019</b> (Santosh), <b>0027</b> (Meena, pregnant), <b>0035</b> (Gangadhar, 74). All records are made up.</p>
   </div>
 
@@ -405,24 +405,180 @@ function reply(from, msg) {
 }
 
 
-const session = new Map(); // contact -> patient key (warm instance); falls back to the SMS thread on httpSMS
+// SMS text in 5 languages: [English, Marathi, Hindi, Urdu, Gujarati].
+// Visit notes and prescriptions stay in English, as the doctor wrote them.
+const LANGS = [["en", "English"], ["mr", "मराठी"], ["hi", "हिंदी"], ["ur", "اردو"], ["gu", "ગુજરાતી"]];
 
-/* plain GSM text keeps each SMS at 160 characters and avoids Unicode billing */
-const gsm = (s) => s.replace(/₹/g, "Rs ").replace(/[—–]/g, "-").replace(/·/g, "-").replace(/…/g, "...").replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
-  .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "").replace(/ {2,}/g, " ").replace(/Rs (\d)/g, "Rs$1").trim();
-const FOOT = "\n0=Menu";
-const short = (p) => p.abha.slice(-4);
+const UI = {
+  intro: ["ABHA Seva (demo). Send your 14-digit ABHA number to start.\nTry: 91-4021-7735-0019 (Santosh), ..0027 (Meena) or ..0035 (Gangadhar).",
+    "ABHA सेवा (डेमो). सुरू करण्यासाठी तुमचा 14 अंकी ABHA क्रमांक पाठवा.\nउदा. 91-4021-7735-0019 (संतोष), ..0027 (मीना), ..0035 (गंगाधर).",
+    "ABHA सेवा (डेमो). शुरू करने के लिए अपना 14 अंकों का ABHA नंबर भेजें.\nजैसे 91-4021-7735-0019 (संतोष), ..0027 (मीना), ..0035 (गंगाधर).",
+    "ABHA سیوا (ڈیمو). شروع کرنے کے لیے اپنا 14 ہندسوں کا ABHA نمبر بھیجیں۔\nمثلاً 91-4021-7735-0019 (سنتوش)، ..0027 (مینا)، ..0035 (گنگادھر)۔",
+    "ABHA સેવા (ડેમો). શરૂ કરવા તમારો 14 અંકનો ABHA નંબર મોકલો.\nદા.ત. 91-4021-7735-0019 (સંતોષ), ..0027 (મીના), ..0035 (ગંગાધર)."],
+  langList: ["Language: L1 English, L2 मराठी, L3 हिंदी, L4 اردو, L5 ગુજરાતી"],
+  langSet: ["Language: English.", "भाषा: मराठी.", "भाषा: हिंदी.", "زبان: اردو۔", "ભાષા: ગુજરાતી."],
+  namaste: ["Namaste {n}. ABHA ..{d} linked.", "नमस्कार {n}. ABHA ..{d} जोडला.", "नमस्ते {n}. ABHA ..{d} जुड़ गया.", "السلام علیکم {n}۔ ABHA ..{d} جڑ گیا۔", "નમસ્તે {n}. ABHA ..{d} જોડાયું."],
+  next: ["Next: {v}", "पुढील: {v}", "अगला: {v}", "اگلا: {v}", "આગળ: {v}"],
+  replyNum: ["Reply with a number:", "क्रमांक पाठवा:", "नंबर भेजें:", "نمبر بھیجیں:", "નંબર મોકલો:"],
+  m1: ["Get OPD token", "OPD टोकन", "OPD टोकन", "OPD ٹوکن", "OPD ટોકન"],
+  m2: ["Book appointment", "अपॉइंटमेंट बुक करा", "अपॉइंटमेंट बुक करें", "اپوائنٹمنٹ بک کریں", "એપોઇન્ટમેન્ટ બુક કરો"],
+  m3: ["Medical history", "वैद्यकीय इतिहास", "मेडिकल इतिहास", "طبی تاریخ", "મેડિકલ ઇતિહાસ"],
+  m4: ["My medicines", "माझी औषधे", "मेरी दवाइयाँ", "میری دوائیں", "મારી દવાઓ"],
+  m5: ["My schemes", "माझ्या योजना", "मेरी योजनाएँ", "میری اسکیمیں", "મારી યોજનાઓ"],
+  m6: ["All health schemes", "सर्व आरोग्य योजना", "सभी स्वास्थ्य योजनाएँ", "تمام صحت اسکیمیں", "બધી આરોગ્ય યોજનાઓ"],
+  m7: ["Ration card", "शिधापत्रिका", "राशन कार्ड", "راشن کارڈ", "રેશન કાર્ડ"],
+  m8: ["Family members", "कुटुंब", "परिवार", "خاندان", "પરિવાર"],
+  m9: ["Hospitals & helplines", "रुग्णालय व हेल्पलाइन", "अस्पताल व हेल्पलाइन", "اسپتال اور ہیلپ لائن", "હોસ્પિટલ અને હેલ્પલાઇન"],
+  mL: ["Language", "भाषा", "भाषा", "زبان", "ભાષા"],
+  foot: ["0=Menu", "0=मेनू", "0=मेनू", "0=مینو", "0=મેનૂ"],
+  tokenH: ["OPD TOKEN {c}", "OPD टोकन {c}", "OPD टोकन {c}", "OPD ٹوکن {c}", "OPD ટોકન {c}"],
+  ahead: ["Today. About {n} people ahead (~{m} min).", "आज. तुमच्या पुढे सुमारे {n} जण (~{m} मिनिटे).", "आज. आपसे पहले लगभग {n} लोग (~{m} मिनट).", "آج۔ آپ سے پہلے تقریباً {n} لوگ (~{m} منٹ)۔", "આજે. તમારી આગળ આશરે {n} લોકો (~{m} મિનિટ)."],
+  calledNow: ["Today. Your number is being called now.", "आज. तुमचा क्रमांक आत्ता पुकारला जात आहे.", "आज. आपका नंबर अभी पुकारा जा रहा है.", "آج۔ آپ کا نمبر ابھی پکارا جا رہا ہے۔", "આજે. તમારો નંબર હમણાં બોલાઈ રહ્યો છે."],
+  comeBy: ["{d}. OPD opens 8:30 AM. Come by {t}.", "{d}. OPD सकाळी 8:30 ला सुरू. {t} पर्यंत या.", "{d}. OPD सुबह 8:30 बजे खुलेगी. {t} तक आएँ.", "{d}۔ OPD صبح 8:30 بجے کھلے گی۔ {t} تک آئیں۔", "{d}. OPD સવારે 8:30 વાગ્યે ખૂલશે. {t} સુધીમાં આવો."],
+  today: ["Today", "आज", "आज", "آج", "આજે"],
+  showSms: ["Show this SMS at the counter.", "हा SMS काउंटरवर दाखवा.", "यह SMS काउंटर पर दिखाएँ.", "یہ SMS کاؤنٹر پر دکھائیں۔", "આ SMS કાઉન્ટર પર બતાવો."],
+  bookAt: ["Book at {f}. Reply:", "{f} येथे बुकिंग. पाठवा:", "{f} में बुकिंग. भेजें:", "{f} میں بکنگ۔ بھیجیں:", "{f} માં બુકિંગ. મોકલો:"],
+  pickTime: ["{d}. Pick a time, reply:", "{d}. वेळ निवडा, पाठवा:", "{d}. समय चुनें, भेजें:", "{d}۔ وقت چنیں، بھیجیں:", "{d}. સમય પસંદ કરો, મોકલો:"],
+  booked: ["BOOKED {r}", "बुकिंग झाले {r}", "बुकिंग हो गई {r}", "بکنگ ہو گئی {r}", "બુકિંગ થયું {r}"],
+  at: ["at", "वेळ", "समय", "وقت", "સમય"],
+  bring: ["Bring ABHA and ration card. On the day reply 1 for your OPD token.", "ABHA व शिधापत्रिका आणा. त्या दिवशी OPD टोकनसाठी 1 पाठवा.", "ABHA और राशन कार्ड लाएँ. उस दिन OPD टोकन के लिए 1 भेजें.", "ABHA اور راشن کارڈ لائیں۔ اس دن OPD ٹوکن کے لیے 1 بھیجیں۔", "ABHA અને રેશન કાર્ડ લાવો. તે દિવસે OPD ટોકન માટે 1 મોકલો."],
+  historyH: ["HISTORY {n}", "इतिहास {n}", "इतिहास {n}", "تاریخ {n}", "ઇતિહાસ {n}"],
+  bloodAllergy: ["Blood {b}. Allergy: {a}", "रक्तगट {b}. ॲलर्जी: {a}", "ब्लड ग्रुप {b}. एलर्जी: {a}", "بلڈ گروپ {b}۔ الرجی: {a}", "બ્લડ ગ્રુપ {b}. એલર્જી: {a}"],
+  clinical: ["", "(डॉक्टरांच्या नोंदी इंग्रजीत)", "(डॉक्टर के नोट अंग्रेज़ी में)", "(ڈاکٹر کے نوٹ انگریزی میں)", "(ડૉક્ટરની નોંધ અંગ્રેજીમાં)"],
+  medsH: ["MEDICINES", "औषधे", "दवाइयाँ", "دوائیں", "દવાઓ"],
+  now: ["Now:", "सध्या:", "अभी:", "ابھی:", "હાલ:"],
+  stopped: ["Stopped:", "बंद केलेली:", "बंद की गई:", "بند کی گئی:", "બંધ કરેલી:"],
+  schemesH: ["YOUR SCHEMES ({r})", "तुमच्या योजना ({r})", "आपकी योजनाएँ ({r})", "آپ کی اسکیمیں ({r})", "તમારી યોજનાઓ ({r})"],
+  active: ["ACTIVE", "सुरू", "सक्रिय", "فعال", "સક્રિય"],
+  needs: ["NEEDS DOCUMENT", "कागदपत्र हवे", "दस्तावेज़ चाहिए", "دستاویز درکار", "દસ્તાવેજ જોઈએ"],
+  check: ["CHECK", "तपासा", "जाँच करें", "جانچیں", "તપાસો"],
+  bringL: ["Bring", "आणा", "लाएँ", "لائیں", "લાવો"],
+  reply6: ["Reply 6 to read about all schemes.", "सर्व योजनांसाठी 6 पाठवा.", "सभी योजनाओं के लिए 6 भेजें.", "تمام اسکیموں کے لیے 6 بھیجیں۔", "બધી યોજનાઓ માટે 6 મોકલો."],
+  allH: ["ALL SCHEMES. Reply S1-S12 for details:", "सर्व योजना. माहितीसाठी S1-S12 पाठवा:", "सभी योजनाएँ. जानकारी के लिए S1-S12 भेजें:", "تمام اسکیمیں۔ تفصیل کے لیے S1-S12 بھیجیں:", "બધી યોજનાઓ. વિગત માટે S1-S12 મોકલો:"],
+  youGet: ["You get", "काय मिळते", "क्या मिलता है", "کیا ملتا ہے", "શું મળે છે"],
+  forWho: ["For", "कोणासाठी", "किसके लिए", "کس کے لیے", "કોના માટે"],
+  youHave: ["You have this.", "ही योजना तुम्हाला लागू आहे.", "यह योजना आपको मिली है.", "یہ اسکیم آپ کو حاصل ہے۔", "આ યોજના તમને મળે છે."],
+  reply6b: ["Reply 6 for the list.", "यादीसाठी 6 पाठवा.", "सूची के लिए 6 भेजें.", "فہرست کے لیے 6 بھیجیں۔", "યાદી માટે 6 મોકલો."],
+  no: ["No.", "क्र.", "नं.", "نمبر", "નં."],
+  members: ["Members", "सदस्य", "सदस्य", "افراد", "સભ્યો"],
+  shop: ["Shop", "दुकान", "दुकान", "دکان", "દુકાન"],
+  monthly: ["Monthly", "दरमहा", "हर महीने", "ہر مہینے", "દર મહિને"],
+  familyH: ["FAMILY", "कुटुंब", "परिवार", "خاندان", "પરિવાર"],
+  centreH: ["YOUR CENTRE", "तुमचे केंद्र", "आपका केंद्र", "آپ کا مرکز", "તમારું કેન્દ્ર"],
+  helpH: ["FREE HELPLINES", "मोफत हेल्पलाइन", "मुफ़्त हेल्पलाइन", "مفت ہیلپ لائن", "મફત હેલ્પલાઇન"],
+  h108: ["108 Ambulance", "108 रुग्णवाहिका", "108 एम्बुलेंस", "108 ایمبولینس", "108 એમ્બ્યુલન્સ"],
+  h104: ["104 Health helpline", "104 आरोग्य हेल्पलाइन", "104 स्वास्थ्य हेल्पलाइन", "104 صحت ہیلپ لائن", "104 આરોગ્ય હેલ્પલાઇન"],
+  h14416: ["14416 Tele-MANAS (mental health)", "14416 टेली-मानस (मानसिक आरोग्य)", "14416 टेली-मानस (मानसिक स्वास्थ्य)", "14416 ٹیلی مانس (ذہنی صحت)", "14416 ટેલી-માનસ (માનસિક આરોગ્ય)"],
+  sorry: ["Sorry, I didn't get that.", "माफ करा, समजले नाही.", "माफ़ कीजिए, समझ नहीं आया.", "معاف کیجیے، سمجھ نہیں آیا۔", "માફ કરશો, સમજાયું નહીં."],
+  logout: ["Logged out of ABHA Seva. Send your ABHA number any time to start again.", "ABHA सेवेतून बाहेर पडलात. पुन्हा सुरू करण्यासाठी ABHA क्रमांक पाठवा.", "ABHA सेवा से लॉग आउट. फिर शुरू करने के लिए ABHA नंबर भेजें.", "ABHA سیوا سے لاگ آؤٹ۔ دوبارہ شروع کرنے کے لیے ABHA نمبر بھیجیں۔", "ABHA સેવામાંથી લૉગ આઉટ. ફરી શરૂ કરવા ABHA નંબર મોકલો."],
+};
 
-function menuText(key, greet) {
-  const p = PATIENTS[key];
-  const up = p.visits.find((v) => v.upcoming);
-  return (greet ? `Namaste ${p.first}. ABHA ..${short(p)} linked.\n` : "") +
-    (greet && up ? `Next: ${up.what}, ${up.date}.\n` : "") +
-    "Reply with a number:\n" + MENU.map(([, t], i) => `${i + 1} ${t}`).join("\n");
+const WORDS = {
+  // departments
+  "General medicine": ["सामान्य औषधोपचार", "जनरल मेडिसिन", "جنرل میڈیسن", "જનરલ મેડિસિન"],
+  "Surgery": ["शस्त्रक्रिया", "सर्जरी", "سرجری", "સર્જરી"],
+  "Pregnancy & women": ["गरोदरपण व महिला", "गर्भावस्था व महिला", "حمل اور خواتین", "સગર્ભાવસ્થા અને મહિલા"],
+  "Elderly care": ["ज्येष्ठ नागरिक", "बुज़ुर्ग देखभाल", "بزرگوں کی دیکھ بھال", "વડીલ સંભાળ"],
+  "Child health": ["बाल आरोग्य", "बाल स्वास्थ्य", "بچوں کی صحت", "બાળ આરોગ્ય"],
+  "Eye": ["डोळे", "आँख", "آنکھ", "આંખ"],
+  "Dental": ["दंत", "दाँत", "دانت", "દાંત"],
+  "Ear, nose, throat": ["कान, नाक, घसा", "कान, नाक, गला", "کان، ناک، گلا", "કાન, નાક, ગળું"],
+  // counters
+  "Registration counter 3": ["नोंदणी काउंटर 3", "रजिस्ट्रेशन काउंटर 3", "رجسٹریشن کاؤنٹر 3", "નોંધણી કાઉન્ટર 3"],
+  "OPD desk": ["OPD डेस्क", "OPD डेस्क", "OPD ڈیسک", "OPD ડેસ્ક"],
+  "Senior-citizen counter": ["ज्येष्ठ नागरिक काउंटर", "वरिष्ठ नागरिक काउंटर", "بزرگ شہری کاؤنٹر", "વરિષ્ઠ નાગરિક કાઉન્ટર"],
+  // ration & personal
+  "Yellow ration card": ["पिवळी शिधापत्रिका", "पीला राशन कार्ड", "پیلا راشن کارڈ", "પીળું રેશન કાર્ડ"],
+  "Orange ration card": ["केशरी शिधापत्रिका", "केसरिया राशन कार्ड", "نارنجی راشن کارڈ", "કેસરી રેશન કાર્ડ"],
+  "White ration card": ["पांढरी शिधापत्रिका", "सफ़ेद राशन कार्ड", "سفید راشن کارڈ", "સફેદ રેશન કાર્ડ"],
+  "APL · NFSA priority household": ["दारिद्र्यरेषेवरील - NFSA प्राधान्य कुटुंब", "APL - NFSA प्राथमिकता परिवार", "APL - NFSA ترجیحی گھرانہ", "APL - NFSA અગ્રતા પરિવાર"],
+  "BPL · Antyodaya (AAY)": ["दारिद्र्यरेषेखालील - अंत्योदय (AAY)", "BPL - अंत्योदय (AAY)", "BPL - انتیودیہ (AAY)", "BPL - અંત્યોદય (AAY)"],
+  "5 kg free grain per person (PMGKAY)": ["प्रति व्यक्ती 5 किलो मोफत धान्य (PMGKAY)", "प्रति व्यक्ति 5 किलो मुफ़्त अनाज (PMGKAY)", "فی فرد 5 کلو مفت اناج (PMGKAY)", "વ્યક્તિ દીઠ 5 કિલો મફત અનાજ (PMGKAY)"],
+  "35 kg free grain for the household (PMGKAY)": ["कुटुंबाला 35 किलो मोफत धान्य (PMGKAY)", "परिवार को 35 किलो मुफ़्त अनाज (PMGKAY)", "گھرانے کو 35 کلو مفت اناج (PMGKAY)", "પરિવારને 35 કિલો મફત અનાજ (PMGKAY)"],
+  "None known": ["माहीत नाही", "कोई ज्ञात नहीं", "کوئی معلوم نہیں", "કોઈ જાણીતી નથી"],
+  "Sulfa drugs (rash)": ["सल्फा औषधे (पुरळ)", "सल्फा दवाएँ (चकत्ते)", "سلفا دوائیں (دانے)", "સલ્ફા દવાઓ (ચકામા)"],
+  "Pregnant · about 24 weeks · due 17 Mar 2027": ["गरोदर - सुमारे 24 आठवडे - अपेक्षित 17 Mar 2027", "गर्भवती - लगभग 24 हफ़्ते - संभावित 17 Mar 2027", "حاملہ - تقریباً 24 ہفتے - متوقع 17 Mar 2027", "સગર્ભા - આશરે 24 અઠવાડિયાં - અપેક્ષિત 17 Mar 2027"],
+  "Wife, 26": ["पत्नी, 26", "पत्नी, 26", "بیوی، 26", "પત્ની, 26"],
+  "Husband, 39": ["पती, 39", "पति, 39", "شوہر، 39", "પતિ, 39"],
+  "Lives alone. Emergency contact: neighbour Sunanda Patil.": ["एकटे राहतात. आपत्कालीन संपर्क: शेजारी सुनंदा पाटील.", "अकेले रहते हैं. आपात संपर्क: पड़ोसी सुनंदा पाटिल.", "اکیلے رہتے ہیں۔ ہنگامی رابطہ: پڑوسی سنندا پاٹل۔", "એકલા રહે છે. કટોકટી સંપર્ક: પડોશી સુનંદા પાટીલ."],
+  "Santosh": ["संतोष", "संतोष", "سنتوش", "સંતોષ"], "Meena": ["मीना", "मीना", "مینا", "મીના"], "Gangadhar": ["गंगाधर", "गंगाधर", "گنگادھر", "ગંગાધર"],
+  "Santosh Jadhav": ["संतोष जाधव", "संतोष जाधव", "سنتوش جادھو", "સંતોષ જાધવ"], "Meena Jadhav": ["मीना जाधव", "मीना जाधव", "مینا جادھو", "મીના જાધવ"], "Gangadhar Kulkarni": ["गंगाधर कुलकर्णी", "गंगाधर कुलकर्णी", "گنگادھر کلکرنی", "ગંગાધર કુલકર્ણી"],
+  "Today": ["आज", "आज", "آج", "આજે"],
+};
+
+// Scheme catalogue: id -> short tag (t), name (n), short description of what you get (d), who it is for (f). Each in 5 languages.
+const SCHEMES = [
+  { id: "MJPJAY", t: ["Rs5 lakh hospital cover", "Rs5 लाख रुग्णालय संरक्षण", "Rs5 लाख अस्पताल कवर", "Rs5 لاکھ اسپتال کوریج", "Rs5 લાખ હોસ્પિટલ કવર"], n: ["MJPJAY + PM-JAY", "MJPJAY + PM-JAY", "MJPJAY + PM-JAY", "MJPJAY + PM-JAY", "MJPJAY + PM-JAY"],
+    d: ["Free hospital care up to Rs5 lakh a year per family.", "कुटुंबाला दरवर्षी Rs5 लाखांपर्यंत मोफत रुग्णालय उपचार.", "परिवार को सालाना Rs5 लाख तक मुफ़्त अस्पताल इलाज.", "خاندان کو سالانہ Rs5 لاکھ تک مفت اسپتال علاج۔", "પરિવારને વર્ષે Rs5 લાખ સુધી મફત હોસ્પિટલ સારવાર."],
+    f: ["Families with a yellow, orange or white ration card.", "पिवळी, केशरी किंवा पांढरी शिधापत्रिका असलेली कुटुंबे.", "पीले, केसरिया या सफ़ेद राशन कार्ड वाले परिवार.", "پیلے، نارنجی یا سفید راشن کارڈ والے خاندان۔", "પીળું, કેસરી કે સફેદ રેશન કાર્ડ ધરાવતા પરિવારો."] },
+  { id: "VAY", t: ["70+: extra Rs5 lakh", "70+: अतिरिक्त Rs5 लाख", "70+: अतिरिक्त Rs5 लाख", "70+: اضافی Rs5 لاکھ", "70+: વધારાના Rs5 લાખ"], n: ["Ayushman Vay Vandana", "आयुष्मान वय वंदना", "आयुष्मान वय वंदना", "آیوشمان وے وندنا", "આયુષ્માન વય વંદના"],
+    d: ["Extra Rs5 lakh hospital cover a year.", "दरवर्षी अतिरिक्त Rs5 लाख रुग्णालय संरक्षण.", "सालाना अतिरिक्त Rs5 लाख अस्पताल कवर.", "سالانہ اضافی Rs5 لاکھ اسپتال کوریج۔", "વર્ષે વધારાનું Rs5 લાખ હોસ્પિટલ કવર."],
+    f: ["Everyone aged 70 or older, any income.", "70 वर्षांवरील सर्व, उत्पन्न कितीही.", "70 साल से ऊपर सभी, आय कोई भी.", "70 سال سے زیادہ عمر کے سب، کوئی بھی آمدنی۔", "70 વર્ષથી વધુ ઉંમરના બધા, આવક ગમે તે."] },
+  { id: "JSSK", t: ["Free delivery", "मोफत प्रसूती", "मुफ़्त प्रसव", "مفت زچگی", "મફત પ્રસૂતિ"], n: ["JSSK", "JSSK", "JSSK", "JSSK", "JSSK"],
+    d: ["Free delivery incl. C-section, medicines, food and transport.", "सिझेरियनसह मोफत प्रसूती, औषधे, जेवण व वाहतूक.", "सिज़ेरियन सहित मुफ़्त प्रसव, दवा, खाना और आना-जाना.", "آپریشن سمیت مفت زچگی، دوا، کھانا اور آمد و رفت۔", "સિઝેરિયન સહિત મફત પ્રસૂતિ, દવા, ભોજન અને વાહન."],
+    f: ["All pregnant women in government hospitals.", "सरकारी रुग्णालयातील सर्व गरोदर महिला.", "सरकारी अस्पताल में सभी गर्भवती महिलाएँ.", "سرکاری اسپتال میں تمام حاملہ خواتین۔", "સરકારી હોસ્પિટલમાં બધી સગર્ભા મહિલાઓ."] },
+  { id: "PMSMA", t: ["Free pregnancy check-up", "मोफत गरोदरपण तपासणी", "मुफ़्त गर्भावस्था जाँच", "مفت حمل معائنہ", "મફત સગર્ભાવસ્થા તપાસ"], n: ["PMSMA", "PMSMA", "PMSMA", "PMSMA", "PMSMA"],
+    d: ["Free specialist check-up on the 9th of every month.", "दर महिन्याच्या 9 तारखेला मोफत तज्ज्ञ तपासणी.", "हर महीने 9 तारीख़ को मुफ़्त विशेषज्ञ जाँच.", "ہر مہینے 9 تاریخ کو مفت ماہر معائنہ۔", "દર મહિનાની 9 તારીખે મફત નિષ્ણાત તપાસ."],
+    f: ["Pregnant women, 2nd or 3rd trimester.", "दुसऱ्या/तिसऱ्या तिमाहीतील गरोदर महिला.", "दूसरी/तीसरी तिमाही की गर्भवती महिलाएँ.", "دوسری/تیسری سہ ماہی کی حاملہ خواتین۔", "બીજા/ત્રીજા ત્રિમાસિકની સગર્ભા મહિલાઓ."] },
+  { id: "PMMVY", t: ["Rs5,000 for mothers", "मातांसाठी Rs5,000", "माताओं को Rs5,000", "ماؤں کو Rs5,000", "માતાઓને Rs5,000"], n: ["PMMVY", "PMMVY", "PMMVY", "PMMVY", "PMMVY"],
+    d: ["Rs5,000 for the first child, paid in two parts.", "पहिल्या मुलासाठी दोन हप्त्यांत Rs5,000.", "पहले बच्चे के लिए दो किस्तों में Rs5,000.", "پہلے بچے کے لیے دو قسطوں میں Rs5,000۔", "પહેલા બાળક માટે બે હપ્તામાં Rs5,000."],
+    f: ["Mothers with an Aadhaar-linked bank account.", "आधारशी जोडलेले बँक खाते असलेल्या माता.", "आधार से जुड़े बैंक खाते वाली माताएँ.", "آدھار سے جڑے بینک کھاتے والی مائیں۔", "આધાર સાથે જોડાયેલ બૅન્ક ખાતાવાળી માતાઓ."] },
+  { id: "JSY", t: ["Cash for hospital birth", "रुग्णालयात प्रसूतीसाठी रोख", "अस्पताल प्रसव पर नकद", "اسپتال زچگی پر نقد", "હોસ્પિટલ પ્રસૂતિ માટે રોકડ"], n: ["JSY", "JSY", "JSY", "JSY", "JSY"],
+    d: ["Cash help for giving birth in a hospital.", "रुग्णालयात प्रसूतीसाठी रोख मदत.", "अस्पताल में प्रसव के लिए नकद मदद.", "اسپتال میں زچگی کے لیے نقد مدد۔", "હોસ્પિટલમાં પ્રસૂતિ માટે રોકડ સહાય."],
+    f: ["BPL, SC or ST women in Maharashtra.", "महाराष्ट्रातील BPL, SC किंवा ST महिला.", "महाराष्ट्र की BPL, SC या ST महिलाएँ.", "مہاراشٹر کی BPL، SC یا ST خواتین۔", "મહારાષ્ટ્રની BPL, SC કે ST મહિલાઓ."] },
+  { id: "NPHCE", t: ["Elderly care, 60+", "ज्येष्ठांसाठी, 60+", "बुज़ुर्गों के लिए, 60+", "بزرگوں کے لیے، 60+", "વડીલો માટે, 60+"], n: ["NPHCE elderly care", "NPHCE ज्येष्ठ नागरिक सेवा", "NPHCE बुज़ुर्ग देखभाल", "NPHCE بزرگوں کی دیکھ بھال", "NPHCE વડીલ સંભાળ"],
+    d: ["Free elderly OPD, check-ups and support devices.", "ज्येष्ठांसाठी मोफत OPD, तपासणी व साधने.", "बुज़ुर्गों के लिए मुफ़्त OPD, जाँच और उपकरण.", "بزرگوں کے لیے مفت OPD، معائنہ اور آلات۔", "વડીલો માટે મફત OPD, તપાસ અને સાધનો."],
+    f: ["People aged 60 and above.", "60 व त्यापेक्षा अधिक वयाचे.", "60 साल और उससे ऊपर.", "60 سال اور اس سے زیادہ۔", "60 અને તેથી વધુ ઉંમરના."] },
+  { id: "NIKSHAY", t: ["Rs1,000/month in TB", "क्षयरोगात दरमहा Rs1,000", "टीबी में हर महीने Rs1,000", "ٹی بی میں ماہانہ Rs1,000", "ટીબીમાં દર મહિને Rs1,000"], n: ["Ni-kshay Poshan", "निक्षय पोषण", "निक्षय पोषण", "نکشے پوشن", "નિક્ષય પોષણ"],
+    d: ["Rs1,000 a month for food during TB treatment.", "क्षयरोग उपचारात आहारासाठी दरमहा Rs1,000.", "टीबी इलाज में खाने के लिए हर महीने Rs1,000.", "ٹی بی علاج میں خوراک کے لیے ہر مہینے Rs1,000۔", "ટીબી સારવારમાં ખોરાક માટે દર મહિને Rs1,000."],
+    f: ["Everyone on TB treatment.", "क्षयरोगाचे उपचार घेणारे सर्व.", "टीबी का इलाज करा रहे सभी.", "ٹی بی کا علاج کرانے والے سب۔", "ટીબીની સારવાર લેતા બધા."] },
+  { id: "RBSK", t: ["Free child check-ups", "मुलांची मोफत तपासणी", "बच्चों की मुफ़्त जाँच", "بچوں کا مفت معائنہ", "બાળકોની મફત તપાસ"], n: ["RBSK child health", "RBSK बाल आरोग्य", "RBSK बाल स्वास्थ्य", "RBSK بچوں کی صحت", "RBSK બાળ આરોગ્ય"],
+    d: ["Free check-ups and treatment for children.", "मुलांसाठी मोफत तपासणी व उपचार.", "बच्चों के लिए मुफ़्त जाँच और इलाज.", "بچوں کے لیے مفت معائنہ اور علاج۔", "બાળકો માટે મફત તપાસ અને સારવાર."],
+    f: ["Children from birth to 18 years.", "जन्मापासून 18 वर्षांपर्यंतची मुले.", "जन्म से 18 साल तक के बच्चे.", "پیدائش سے 18 سال تک کے بچے۔", "જન્મથી 18 વર્ષ સુધીનાં બાળકો."] },
+  { id: "TMANAS", t: ["Free mental-health call", "मोफत मानसिक आरोग्य कॉल", "मुफ़्त मानसिक स्वास्थ्य कॉल", "مفت ذہنی صحت کال", "મફત માનસિક આરોગ્ય કૉલ"], n: ["Tele-MANAS 14416", "टेली-मानस 14416", "टेली-मानस 14416", "ٹیلی مانس 14416", "ટેલી-માનસ 14416"],
+    d: ["Free mental-health counselling by phone, 24x7.", "फोनवर मोफत मानसिक आरोग्य समुपदेशन, 24x7.", "फ़ोन पर मुफ़्त मानसिक स्वास्थ्य काउंसलिंग, 24x7.", "فون پر مفت ذہنی صحت کونسلنگ، 24x7۔", "ફોન પર મફત માનસિક આરોગ્ય કાઉન્સેલિંગ, 24x7."],
+    f: ["Everyone.", "सर्वांसाठी.", "सभी के लिए.", "سب کے لیے۔", "બધા માટે."] },
+  { id: "FREE", t: ["Free tests & treatment", "मोफत तपासणी व उपचार", "मुफ़्त जाँच और इलाज", "مفت ٹیسٹ اور علاج", "મફત તપાસ અને સારવાર"], n: ["Free govt hospital care", "सरकारी रुग्णालयात मोफत उपचार", "सरकारी अस्पताल में मुफ़्त इलाज", "سرکاری اسپتال میں مفت علاج", "સરકારી હોસ્પિટલમાં મફત સારવાર"],
+    d: ["Free tests and treatment at public hospitals.", "सरकारी रुग्णालयांत मोफत तपासण्या व उपचार.", "सरकारी अस्पतालों में मुफ़्त जाँच और इलाज.", "سرکاری اسپتالوں میں مفت ٹیسٹ اور علاج۔", "સરકારી હોસ્પિટલોમાં મફત તપાસ અને સારવાર."],
+    f: ["Everyone in Maharashtra.", "महाराष्ट्रातील सर्वांसाठी.", "महाराष्ट्र में सभी के लिए.", "مہاراشٹر میں سب کے لیے۔", "મહારાષ્ટ્રમાં બધા માટે."] },
+  { id: "TELE", t: ["Video doctor nearby", "जवळच व्हिडिओ डॉक्टर", "पास में वीडियो डॉक्टर", "قریب ویڈیو ڈاکٹر", "નજીક વીડિયો ડૉક્ટર"], n: ["Arogya Mandir teleconsult", "आरोग्य मंदिर टेलिकन्सल्ट", "आरोग्य मंदिर टेलीकंसल्ट", "آروگیہ مندر ٹیلی کنسلٹ", "આરોગ્ય મંદિર ટેલિકન્સલ્ટ"],
+    d: ["See a doctor by video from your nearby centre.", "जवळच्या केंद्रातून व्हिडिओवर डॉक्टरांना भेटा.", "पास के केंद्र से वीडियो पर डॉक्टर से मिलें.", "قریبی مرکز سے ویڈیو پر ڈاکٹر سے ملیں۔", "નજીકના કેન્દ્રથી વીડિયો પર ડૉક્ટરને મળો."],
+    f: ["Everyone.", "सर्वांसाठी.", "सभी के लिए.", "سب کے لیے۔", "બધા માટે."] },
+];
+
+// Which schemes each demo patient has (SMS channel), with documents to bring.
+const MY_SCHEMES = {
+  santosh: [["MJPJAY", "active"], ["FREE", "active"]],
+  meena: [["JSSK", "active"], ["PMSMA", "active"], ["PMMVY", "needs", "bank"], ["JSY", "check", "bpl"], ["MJPJAY", "active"]],
+  gangadhar: [["VAY", "active"], ["MJPJAY", "active"], ["NPHCE", "active"], ["TELE", "check"]],
+};
+const BRING = {
+  bank: ["Bank or post account in her name, linked to Aadhaar. Apply at the Anganwadi.", "तिच्या नावाचे, आधारशी जोडलेले बँक/पोस्ट खाते. अर्ज अंगणवाडीत.", "उनके नाम का, आधार से जुड़ा बैंक/डाक खाता. आवेदन आंगनवाड़ी में.", "ان کے نام کا، آدھار سے جڑا بینک/ڈاک کھاتہ۔ درخواست آنگن واڑی میں۔", "તેમના નામનું, આધાર સાથે જોડાયેલું બૅન્ક/પોસ્ટ ખાતું. અરજી આંગણવાડીમાં."],
+  bpl: ["BPL card or caste certificate, if you have one.", "असल्यास BPL कार्ड किंवा जात प्रमाणपत्र.", "हो तो BPL कार्ड या जाति प्रमाणपत्र.", "ہو تو BPL کارڈ یا ذات کا سرٹیفکیٹ۔", "હોય તો BPL કાર્ડ કે જાતિ પ્રમાણપત્ર."],
+};
+
+const session = new Map(); // contact -> { key, li } (warm instance); falls back to the SMS thread on httpSMS
+
+/* keep SMS plain: no emoji, Rs instead of ₹, simple punctuation */
+const clean = (s) => s.replace(/₹/g, "Rs").replace(/[—–]/g, "-").replace(/·/g, "-").replace(/…/g, "...").replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+  .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, "").replace(/[ \t]{2,}/g, " ").trim();
+const ABHA_ONLY = /^\+?[\d\s-]{4,20}$/;
+
+function makeText(li) {
+  const T = (k, v) => { const a = UI[k]; let s = (a && (a[li] || a[0])) || k; if (v) for (const x in v) s = s.split(`{${x}}`).join(v[x]); return s; };
+  const W = (s) => (li ? (WORDS[s]?.[li - 1] ?? s) : s);
+  return { T, W };
 }
 
-function token(key) {
-  const p = PATIENTS[key], f = FACILITY[p.facility], now = istNow();
+/* ------------------------------------------------------------------ replies */
+function menuText(li, key, greet) {
+  const { T, W } = makeText(li), p = PATIENTS[key], up = p.visits.find((v) => v.upcoming);
+  return (greet ? T("namaste", { n: W(p.first), d: p.abha.slice(-4) }) + "\n" : "") +
+    (greet && up ? T("next", { v: `${up.what}, ${up.date}` }) + "\n" : "") +
+    T("replyNum") + "\n" + [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => `${i} ${T("m" + i)}`).join("\n") + `\nL ${T("mL")}`;
+}
+function token(li, key) {
+  const { T, W } = makeText(li), p = PATIENTS[key], f = FACILITY[p.facility], now = istNow();
   const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
   const openToday = now.getUTCDay() !== 0 && mins < 13 * 60 + 30;
   const day = openToday ? ymd(now) : nextWorkingDays(1, true)[0];
@@ -431,63 +587,73 @@ function token(key) {
   let when;
   if (openToday && mins >= 510) {
     const ahead = Math.max(0, num - Math.max(1, Math.floor((mins - 510) / 3)));
-    when = ahead ? `Today. About ${ahead} people ahead (~${ahead * 3} min).` : "Today. Your number is being called now.";
+    when = ahead ? T("ahead", { n: ahead, m: ahead * 3 }) : T("calledNow");
   } else {
     const t = 510 + num * 3;
-    when = `${openToday ? "Today" : prettyDay(day)}. OPD opens 8:30 AM. Come by ${prettyTime(String(Math.floor(t / 60)).padStart(2, "0") + String(t % 60).padStart(2, "0"))}.`;
+    when = T("comeBy", { d: openToday ? T("today") : prettyDay(day), t: prettyTime(String(Math.floor(t / 60)).padStart(2, "0") + String(t % 60).padStart(2, "0")) });
   }
-  return `OPD TOKEN ${code}\n${p.name}\n${f.name}, ${f.counter}\n${when}\nShow this SMS at the counter.`;
+  return `${T("tokenH", { c: code })}\n${W(p.name)}\n${f.name}, ${W(f.counter)}\n${when}\n${T("showSms")}`;
 }
-const depts = (key) => `Book at ${FACILITY[PATIENTS[key].facility].short}. Reply:\n` + DEPTS.map(([, n], i) => `B${i + 1} ${n}`).join("\n");
-function slots(key, d) {
-  const dn = DEPTS[d - 1][1], out = [];
-  let i = 0;
+const depts = (li, key) => { const { T, W } = makeText(li); return T("bookAt", { f: FACILITY[PATIENTS[key].facility].short }) + "\n" + DEPTS.map(([, n], i) => `B${i + 1} ${W(n)}`).join("\n"); };
+function slots(li, key, d) {
+  const { T, W } = makeText(li), out = []; let i = 0;
   for (const day of nextWorkingDays(3, true)) for (const t of ["0930", "1100", "1230"]) out.push(`B${d}${"ABCDEFGHI"[i++]} ${prettyDay(day)} ${prettyTime(t)}`);
-  return `${dn}. Pick a time, reply:\n` + out.join("\n");
+  return T("pickTime", { d: W(DEPTS[d - 1][1]) }) + "\n" + out.join("\n");
 }
-function confirm(key, d, letter) {
-  const idx = "ABCDEFGHI".indexOf(letter);
-  const days = nextWorkingDays(3, true), day = days[Math.floor(idx / 3)], t = ["0930", "1100", "1230"][idx % 3];
-  const p = PATIENTS[key], code = DEPTS[d - 1][0], dn = DEPTS[d - 1][1];
+function confirm(li, key, d, letter) {
+  const { T, W } = makeText(li), idx = "ABCDEFGHI".indexOf(letter);
+  const day = nextWorkingDays(3, true)[Math.floor(idx / 3)], t = ["0930", "1100", "1230"][idx % 3];
+  const p = PATIENTS[key], code = DEPTS[d - 1][0];
   const ref = "APT-" + (hash(key + code + day + t) % 1e6).toString().padStart(6, "0");
-  return `BOOKED ${ref}\n${p.name}\n${dn}, ${FACILITY[p.facility].name}\n${prettyDay(day)} at ${prettyTime(t)}\nBring ABHA and ration card. On the day reply 1 for your OPD token.`;
+  return `${T("booked", { r: ref })}\n${W(p.name)}\n${W(DEPTS[d - 1][1])}, ${FACILITY[p.facility].name}\n${prettyDay(day)} ${T("at")} ${prettyTime(t)}\n${T("bring")}`;
 }
-function history(key) {
-  const p = PATIENTS[key];
-  const up = p.visits.filter((v) => v.upcoming).map((v) => `Next: ${v.date} ${v.what}`).join("\n");
+function history(li, key) {
+  const { T, W } = makeText(li), p = PATIENTS[key];
+  const up = p.visits.filter((v) => v.upcoming).map((v) => T("next", { v: `${v.date} ${v.what}` })).join("\n");
   const past = p.visits.filter((v) => !v.upcoming).map((v) => `${v.date}: ${v.what} (${v.place})`).join("\n");
-  return `HISTORY ${p.name}\nBlood ${p.blood}. Allergy: ${p.allergies}${p.pregnancy ? `\n${p.pregnancy}` : ""}\n${up}\n${past}`;
+  return [T("historyH", { n: W(p.name) }), T("bloodAllergy", { b: p.blood, a: W(p.allergies) }), p.pregnancy ? W(p.pregnancy) : "", up, past, T("clinical")].filter(Boolean).join("\n");
 }
-const meds = (key) => { const p = PATIENTS[key]; return `MEDICINES\nNow:\n${p.meds.current.map((m) => `- ${m.n}: ${m.d}`).join("\n")}\nStopped:\n${p.meds.past.map((m) => `- ${m.n} (${m.d})`).join("\n")}`; };
-function schemes(key) {
-  const p = PATIENTS[key], w = { active: "ACTIVE", needs: "NEEDS DOCUMENT", check: "CHECK" };
-  return `YOUR SCHEMES (${RATION[p.ration.colour].label})\n` + p.schemes.map((s) => `${w[s.status]}: ${s.name}${s.bring ? `\n Bring: ${s.bring}` : ""}`).join("\n") + "\nReply 6 to read about all schemes.";
+const meds = (li, key) => { const { T } = makeText(li), p = PATIENTS[key]; return [T("medsH"), T("now"), ...p.meds.current.map((m) => `- ${m.n}: ${m.d}`), T("stopped"), ...p.meds.past.map((m) => `- ${m.n} (${m.d})`), T("clinical")].filter(Boolean).join("\n"); };
+const sch = (id) => SCHEMES.find((s) => s.id === id);
+function mySchemes(li, key) {
+  const { T, W } = makeText(li), p = PATIENTS[key];
+  const rows = MY_SCHEMES[key].map(([id, st, b]) => { const s = sch(id); return `${T(st)}: ${s.n[li]}\n ${s.d[li]}${b ? `\n ${T("bringL")}: ${BRING[b][li]}` : ""}`; });
+  return [T("schemesH", { r: W(RATION[p.ration.colour].label) }), ...rows, T("reply6")].join("\n");
 }
-const allSchemes = () => "ALL SCHEMES. Reply S1-S10 to read one:\n" + CATALOG.map(([n], i) => `S${i + 1} ${n}`).join("\n");
-const scheme = (i) => { const s = CATALOG[i - 1]; return s ? `${s[0]}\nYou get: ${s[1]}\nFor: ${s[2]}\nReply 6 for the list.` : allSchemes(); };
-const ration = (key) => { const r = PATIENTS[key].ration; return `${RATION[r.colour].label.toUpperCase()}\nNo. ${r.no}\nMembers: ${r.members}\n${r.cat}\nShop: ${r.shop}\nMonthly: ${r.grain}`; };
-const family = (key) => { const p = PATIENTS[key]; return "FAMILY\n" + (p.family.length ? p.family.map((f) => `${f.name}, ${f.rel}, ABHA ${f.abha}`).join("\n") : p.familyNote); };
-const help = (key) => { const f = FACILITY[PATIENTS[key].facility]; return `YOUR CENTRE\n${f.name}\nOPD ${f.opd}\nFREE HELPLINES\n108 Ambulance\n104 Health helpline\n14416 Tele-MANAS (mental health)`; };
+const allSchemes = (li) => { const { T } = makeText(li); return T("allH") + "\n" + SCHEMES.map((s, i) => `S${i + 1} ${s.n[li]}: ${s.t[li]}`).join("\n"); };
+function schemeInfo(li, key, i) {
+  const { T } = makeText(li), s = SCHEMES[i - 1]; if (!s) return allSchemes(li);
+  const has = MY_SCHEMES[key].some(([id, st]) => id === s.id && st === "active");
+  return `${s.n[li]}\n${T("youGet")}: ${s.d[li]}\n${T("forWho")}: ${s.f[li]}${has ? "\n" + T("youHave") : ""}\n${T("reply6b")}`;
+}
+const ration = (li, key) => { const { T, W } = makeText(li), r = PATIENTS[key].ration; return `${W(RATION[r.colour].label).toUpperCase()}\n${T("no")} ${r.no}\n${T("members")}: ${r.members}\n${W(r.cat)}\n${T("shop")}: ${r.shop}\n${T("monthly")}: ${W(r.grain)}`; };
+const family = (li, key) => { const { T, W } = makeText(li), p = PATIENTS[key]; return T("familyH") + "\n" + (p.family.length ? p.family.map((f) => `${W(f.name)}, ${W(f.rel)}, ABHA ${f.abha}`).join("\n") : W(p.familyNote)); };
+const help = (li, key) => { const { T } = makeText(li), f = FACILITY[PATIENTS[key].facility]; return `${T("centreH")}\n${f.name}\nOPD ${f.opd}\n${T("helpH")}\n${T("h108")}\n${T("h104")}\n${T("h14416")}`; };
 
-const INTRO = "ABHA Seva (demo). Send your 14-digit ABHA number to start.\nTry: 91-4021-7735-0019 (Santosh), ..0027 (Meena) or ..0035 (Gangadhar).";
-
-/* Decide the reply. Returns null when the SMS isn't meant for the bot (so personal texts on the phone are left alone). */
-function smsReply(contact, text, known) {
-  const t = (text || "").trim(), u = t.toUpperCase();
-  const found = findPatient(t);
-  if (found && (/^\+?[\d\s-]{4,20}$/.test(t))) { session.set(contact, found); return gsm(menuText(found, true)); }
-  if (/^ABHA\b/.test(u) && !known) return gsm(INTRO);
-  if (!known) return null;
-  if (/^(EXIT|LOGOUT)$/.test(u)) { session.delete(contact); return "Logged out of ABHA Seva. Send your ABHA number any time to start again."; }
-  if (/^(0|MENU|HI|HELLO|ABHA|NAMASTE)$/.test(u)) return gsm(menuText(known, false));
+/* Decide the reply. `st` is { key, li } remembered for this sender (or null).
+   Returns { text, st } — text is null when the SMS isn't meant for the bot (personal texts on the phone are left alone). */
+function smsReply(text, st) {
+  st = { key: st?.key || null, li: st?.li || 0 };
+  const t = (text || "").trim(), u = t.toUpperCase(), li = st.li;
+  const { T } = makeText(li), foot = "\n" + T("foot");
+  const out = (s) => ({ text: clean(s), st });
   let m;
-  if ((m = u.match(/^B([1-8])([A-I])$/))) return gsm(confirm(known, +m[1], m[2]) + FOOT);
-  if ((m = u.match(/^B([1-8])$/))) return gsm(slots(known, +m[1]) + FOOT);
-  if ((m = u.match(/^S(\d{1,2})$/))) return gsm(scheme(+m[1]) + FOOT);
-  const pick = { 1: token, 2: depts, 3: history, 4: meds, 5: schemes, 6: allSchemes, 7: ration, 8: family, 9: help }[u]
-    || { TOKEN: token, BOOK: depts, HISTORY: history, MEDICINES: meds, SCHEMES: schemes, RATION: ration, FAMILY: family }[u];
-  if (pick) return gsm(pick(known) + FOOT);
-  return gsm("Sorry, I didn't get that.\n" + menuText(known, false));
+  if ((m = u.match(/^L([1-5])$/))) { st.li = +m[1] - 1; const n = makeText(st.li).T; return out(n("langSet") + "\n" + (st.key ? menuText(st.li, st.key, false) : n("intro"))); }
+  if (u === "L" || u === "LANGUAGE" || u === "BHASHA") return out(UI.langList[0]);
+  const found = findPatient(t);
+  if (found && ABHA_ONLY.test(t)) { st.key = found; return out(menuText(li, found, true)); }
+  if (/^ABHA\b/.test(u) && !st.key) return out(T("intro") + "\n" + UI.langList[0]);
+  if (!st.key) return { text: null, st };
+  const key = st.key;
+  if (/^(EXIT|LOGOUT)$/.test(u)) { st.key = null; return out(T("logout")); }
+  if (/^(0|MENU|HI|HELLO|ABHA|NAMASTE)$/.test(u)) return out(menuText(li, key, false));
+  if ((m = u.match(/^B([1-8])([A-I])$/))) return out(confirm(li, key, +m[1], m[2]) + foot);
+  if ((m = u.match(/^B([1-8])$/))) return out(slots(li, key, +m[1]) + foot);
+  if ((m = u.match(/^S(\d{1,2})$/))) return out(schemeInfo(li, key, +m[1]) + foot);
+  const pick = { 1: token, 2: depts, 3: history, 4: meds, 5: mySchemes, 6: allSchemes, 7: ration, 8: family, 9: help }[u]
+    || { TOKEN: token, BOOK: depts, HISTORY: history, MEDICINES: meds, SCHEMES: mySchemes, RATION: ration, FAMILY: family }[u];
+  if (pick) return out(pick(li, key) + foot);
+  return out(T("sorry") + "\n" + menuText(li, key, false));
 }
 
 
@@ -497,27 +663,38 @@ const chat = document.getElementById("chat"), chipsEl = document.getElementById(
 const input = document.getElementById("input"), sendBtn = document.getElementById("send");
 let busy = false, clock = new Date(); clock.setHours(10, 12, 0, 0);
 const hhmm = () => { clock = new Date(clock.getTime() + 20000 + Math.random() * 40000); return clock.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }); };
-const parts = (s) => (s.length <= 160 ? 1 : Math.ceil(s.length / 153));
+const parts = (s) => { const n = [...s].length; return /[^\n\r -~]/.test(s) ? (n <= 70 ? 1 : Math.ceil(n / 67)) : (n <= 160 ? 1 : Math.ceil(n / 153)); };
+let st = { key: null, li: 0 };
+const LANG_CHIPS = [["L1", "English"], ["L2", "मराठी"], ["L3", "हिंदी"], ["L4", "اردو"], ["L5", "ગુજરાતી"]];
 
 function bubble(text, who) {
-  const m = document.createElement("div"); m.className = `msg ${who}`; m.textContent = text; chat.appendChild(m);
+  const m = document.createElement("div"); m.className = `msg ${who}`;
+  const rtl = /[\u0600-\u06FF]/.test(text); m.dir = rtl ? "rtl" : "ltr";
+  for (const line of text.split("\n")) {
+    const d = document.createElement("div"), mm = line.match(/^(\s*)(\d{1,2}|B\d[A-I]?|S\d{1,2}|L)(\s.*)$/);
+    if (mm && rtl) { const c = document.createElement("bdi"); c.textContent = mm[2]; d.append(mm[1], c, mm[3]); } else d.textContent = line || "\u00a0";
+    m.appendChild(d);
+  } chat.appendChild(m);
   const meta = document.createElement("div"); meta.className = `meta ${who}`;
   meta.textContent = who === "me" ? `${hhmm()} · Delivered` : `${hhmm()} · ${parts(text)} SMS`;
   chat.appendChild(meta);
   chat.scrollTop = chat.scrollHeight;
 }
 function chipsFor(reply) {
-  if (!reply) return [["ABHA", "Start"], ["0019", "Santosh"], ["0027", "Meena"], ["0035", "Gangadhar"]];
+  const demo = [["0019", "Santosh"], ["0027", "Meena"], ["0035", "Gangadhar"]];
+  if (!reply) return [["ABHA", "Start"], ...demo, ...LANG_CHIPS];
+  if (/^Language: L1/.test(reply)) return LANG_CHIPS;
+  if (!st.key) return [...demo, ...LANG_CHIPS];
   const out = [];
   for (const line of reply.split("\n")) {
-    const m = line.match(/^(\d|B\d[A-I]?|S\d{1,2}) (.+)$/);
+    const m = line.match(/^(\d|B\d[A-I]?|S\d{1,2}|L) (.+?)(:.*)?$/);
     if (m) out.push([m[1], m[2]]);
   }
-  if (/S1-S10/.test(reply) === false && /Reply 6/.test(reply)) out.push(["6", "All schemes"]);
-  if (/^INTRO|Send your 14-digit/.test(reply)) return [["0019", "Santosh"], ["0027", "Meena"], ["0035", "Gangadhar"]];
-  if (/Logged out/.test(reply)) return [["0019", "Santosh"], ["0027", "Meena"], ["0035", "Gangadhar"]];
-  if (!out.some(([c]) => c === "0")) out.push(["0", "Menu"]);
-  if (/OPD TOKEN|BOOKED|HISTORY|MEDICINES/.test(reply)) out.unshift(["2", "Book"], ["5", "My schemes"]);
+  const T = (k) => UI[k][st.li] || UI[k][0];
+  if (/\b6\b/.test(reply.split("\n").slice(-2, -1)[0] || "") && !out.some(([c]) => c === "6")) out.push(["6", T("m6")]);
+  if (!out.length) out.push(["2", T("m2")], ["5", T("m5")]);
+  if (!out.some(([c]) => c === "0")) out.push(["0", T("foot").replace(/^0=/, "")]);
+  if (!out.some(([c]) => c === "L")) out.push(["L", T("mL")]);
   out.push(["EXIT", "Log out"]);
   return out;
 }
@@ -537,8 +714,8 @@ async function send(text) {
   bubble(text, "me");
   const typing = document.createElement("div"); typing.className = "typing"; typing.innerHTML = "<i></i><i></i><i></i>";
   await new Promise((r) => setTimeout(r, 350)); chat.appendChild(typing); chat.scrollTop = chat.scrollHeight;
-  let reply = smsReply(CONTACT, text, session.get(CONTACT) || null);
-  if (!reply) reply = gsm(INTRO);
+  const res = smsReply(text, st); st = res.st;
+  let reply = res.text || clean(UI.intro[st.li] + "\n" + UI.langList[0]);
   await new Promise((r) => setTimeout(r, 650 + Math.min(900, reply.length * 2)));
   typing.remove(); bubble(reply, "bot"); renderChips(chipsFor(reply));
   busy = false; input.focus({ preventScroll: true });
@@ -546,7 +723,7 @@ async function send(text) {
 document.getElementById("form").addEventListener("submit", (e) => { e.preventDefault(); send(input.value); });
 input.addEventListener("input", () => { sendBtn.disabled = !input.value.trim(); });
 document.getElementById("reset").addEventListener("click", () => {
-  session.clear(); chat.innerHTML = '<div class="day">Today</div>'; renderChips(chipsFor(null)); input.value = ""; sendBtn.disabled = true;
+  st = { key: null, li: 0 }; chat.innerHTML = '<div class="day">Today</div>'; renderChips(chipsFor(null)); input.value = ""; sendBtn.disabled = true;
 });
 renderChips(chipsFor(null));
 </script>
