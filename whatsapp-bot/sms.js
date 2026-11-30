@@ -53,17 +53,18 @@ function token(li, key) {
   return `${T("tokenH", { c: code })}\n${W(p.name)}\n${W(f.name)}, ${W(f.counter)}\n${when}\n${T("showSms")}`;
 }
 const depts = (li, key) => { const { T, W } = makeText(li); return T("bookAt", { f: W(FACILITY[PATIENTS[key].facility].short) }) + "\n" + DEPTS.map(([, n], i) => `B${i + 1} ${W(n)}`).join("\n"); };
+// Same-day OPD slots at the patient's hospital, 9:00 AM to 1:00 PM (codes A-I).
+const SLOT_TIMES = ["0900", "0930", "1000", "1030", "1100", "1130", "1200", "1230", "1300"];
 function slots(li, key, d) {
-  const { T, W, D, Tm } = makeText(li), out = []; let i = 0;
-  for (const day of nextWorkingDays(3, true)) for (const t of ["0930", "1100", "1230"]) out.push(`B${d}${"ABCDEFGHI"[i++]} ${D(day)} ${Tm(t)}`);
-  return T("pickTime", { d: W(DEPTS[d - 1][1]) }) + "\n" + out.join("\n");
+  const { T, W, Tm } = makeText(li);
+  const out = SLOT_TIMES.map((t, i) => `B${d}${"ABCDEFGHI"[i]} ${Tm(t)}`);
+  return T("pickTime", { d: `${W(DEPTS[d - 1][1])}, ${T("today")}` }) + "\n" + out.join("\n");
 }
 function confirm(li, key, d, letter) {
-  const { T, W, D, Tm } = makeText(li), idx = "ABCDEFGHI".indexOf(letter);
-  const day = nextWorkingDays(3, true)[Math.floor(idx / 3)], t = ["0930", "1100", "1230"][idx % 3];
+  const { T, W, Tm } = makeText(li), t = SLOT_TIMES["ABCDEFGHI".indexOf(letter)], day = ymd(istNow());
   const p = PATIENTS[key], code = DEPTS[d - 1][0];
   const ref = "APT-" + (hash(key + code + day + t) % 1e6).toString().padStart(6, "0");
-  return `${T("booked", { r: ref })}\n${W(p.name)}\n${W(DEPTS[d - 1][1])}, ${W(FACILITY[p.facility].name)}\n${D(day)} ${T("at")} ${Tm(t)}\n${T("bring")}`;
+  return `${T("booked", { r: ref })}\n${W(p.name)}\n${W(DEPTS[d - 1][1])}, ${W(FACILITY[p.facility].name)}\n${T("today")} ${T("at")} ${Tm(t)}\n${T("bring")}`;
 }
 function history(li, key) {
   const { T, W, Dt } = makeText(li), p = PATIENTS[key];

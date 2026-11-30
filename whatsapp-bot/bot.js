@@ -50,7 +50,7 @@ const PATIENTS = {
   },
   meena: {
     abha: "91-4021-7735-0027", name: "Meena Jadhav", first: "Meena", age: 26, sex: "Female", blood: "O+",
-    facility: "kasba", allergies: "None known", pregnancy: "Pregnant · about 24 weeks · due 17 Mar 2027",
+    facility: "sassoon", allergies: "None known", pregnancy: "Pregnant · about 24 weeks · due 17 Mar 2027",
     ration: { colour: "orange", no: "2720 4417 8835", members: 2, cat: "APL · NFSA priority household", shop: "FPS #114, Bhavani Peth, Pune", grain: "5 kg free grain per person (PMGKAY)" },
     family: [{ name: "Santosh Jadhav", rel: "Husband, 39", abha: "…0019" }],
     schemes: [
@@ -73,7 +73,7 @@ const PATIENTS = {
   },
   gangadhar: {
     abha: "91-4021-7735-0035", name: "Gangadhar Kulkarni", first: "Gangadhar", age: 74, sex: "Male", blood: "A+",
-    facility: "solapur", allergies: "Sulfa drugs (rash)",
+    facility: "sassoon", allergies: "Sulfa drugs (rash)",
     ration: { colour: "yellow", no: "2721 0093 5562", members: 1, cat: "BPL · Antyodaya (AAY)", shop: "FPS #27, Navi Peth, Solapur", grain: "35 kg free grain for the household (PMGKAY)" },
     family: [], familyNote: "Lives alone. Emergency contact: neighbour Sunanda Patil.",
     schemes: [
