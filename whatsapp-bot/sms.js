@@ -3,14 +3,14 @@
 // An Android phone with an Indian SIM runs the free httpSMS app (httpsms.com). When that phone
 // receives an SMS, httpSMS calls this webhook; the bot replies through httpSMS from the same SIM.
 // Plain SMS has no drop-down, so the menu is numbered ("Reply 1 for OPD token").
-// Languages: reply L1 English, L2 Marathi, L3 Hindi, L4 Urdu, L5 Gujarati, at any time.
+// Everything is sent in the chosen language. Languages: reply L1 English, L2 Marathi, L3 Hindi, L4 Urdu, L5 Gujarati, at any time.
 //
 // Env vars:
 //   HTTPSMS_API_KEY      httpsms.com > Settings > API key
 //   HTTPSMS_SIGNING_KEY  the signing key you typed when creating the webhook (optional but recommended)
 
-import { PATIENTS, FACILITY, RATION, DEPTS, findPatient, hash, istNow, ymd, prettyDay, prettyTime, nextWorkingDays } from "./bot.js";
-import { LANGS, UI, WORDS, SCHEMES, MY_SCHEMES, BRING } from "./sms-i18n.js";
+import { PATIENTS, FACILITY, RATION, DEPTS, findPatient, hash, istNow, ymd, nextWorkingDays } from "./bot.js";
+import { LANGS, UI, WORDS, SCHEMES, MY_SCHEMES, BRING, fmtDay, fmtDate, fmtTime } from "./sms-i18n.js";
 
 const env = (k) => (globalThis.Deno?.env?.get?.(k)) ?? (globalThis.process?.env?.[k]) ?? "";
 const API = "https://api.httpsms.com/v1";
@@ -22,20 +22,21 @@ const clean = (s) => s.replace(/₹/g, "Rs").replace(/[—–]/g, "-").replace(/
 const ABHA_ONLY = /^\+?[\d\s-]{4,20}$/;
 
 function makeText(li) {
-  const T = (k, v) => { const a = UI[k]; let s = (a && (a[li] || a[0])) || k; if (v) for (const x in v) s = s.split(`{${x}}`).join(v[x]); return s; };
+  const T = (k, v) => { const a = UI[k]; let s = a ? (a[li] ?? a[0]) : k; if (v) for (const x in v) s = s.split(`{${x}}`).join(v[x]); return s; };
   const W = (s) => (li ? (WORDS[s]?.[li - 1] ?? s) : s);
-  return { T, W };
+  const D = (iso) => fmtDay(li, iso), Dt = (txt) => fmtDate(li, txt), Tm = (hhmm) => fmtTime(li, hhmm);
+  return { T, W, D, Dt, Tm };
 }
 
 /* ------------------------------------------------------------------ replies */
 function menuText(li, key, greet) {
-  const { T, W } = makeText(li), p = PATIENTS[key], up = p.visits.find((v) => v.upcoming);
+  const { T, W, Dt } = makeText(li), p = PATIENTS[key], up = p.visits.find((v) => v.upcoming);
   return (greet ? T("namaste", { n: W(p.first), d: p.abha.slice(-4) }) + "\n" : "") +
-    (greet && up ? T("next", { v: `${up.what}, ${up.date}` }) + "\n" : "") +
+    (greet && up ? T("next", { v: `${W(up.what)}, ${Dt(up.date)}` }) + "\n" : "") +
     T("replyNum") + "\n" + [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => `${i} ${T("m" + i)}`).join("\n") + `\nL ${T("mL")}`;
 }
 function token(li, key) {
-  const { T, W } = makeText(li), p = PATIENTS[key], f = FACILITY[p.facility], now = istNow();
+  const { T, W, D, Tm } = makeText(li), p = PATIENTS[key], f = FACILITY[p.facility], now = istNow();
   const mins = now.getUTCHours() * 60 + now.getUTCMinutes();
   const openToday = now.getUTCDay() !== 0 && mins < 13 * 60 + 30;
   const day = openToday ? ymd(now) : nextWorkingDays(1, true)[0];
@@ -47,30 +48,30 @@ function token(li, key) {
     when = ahead ? T("ahead", { n: ahead, m: ahead * 3 }) : T("calledNow");
   } else {
     const t = 510 + num * 3;
-    when = T("comeBy", { d: openToday ? T("today") : prettyDay(day), t: prettyTime(String(Math.floor(t / 60)).padStart(2, "0") + String(t % 60).padStart(2, "0")) });
+    when = T("comeBy", { d: openToday ? T("today") : D(day), t: Tm(String(Math.floor(t / 60)).padStart(2, "0") + String(t % 60).padStart(2, "0")) });
   }
-  return `${T("tokenH", { c: code })}\n${W(p.name)}\n${f.name}, ${W(f.counter)}\n${when}\n${T("showSms")}`;
+  return `${T("tokenH", { c: code })}\n${W(p.name)}\n${W(f.name)}, ${W(f.counter)}\n${when}\n${T("showSms")}`;
 }
-const depts = (li, key) => { const { T, W } = makeText(li); return T("bookAt", { f: FACILITY[PATIENTS[key].facility].short }) + "\n" + DEPTS.map(([, n], i) => `B${i + 1} ${W(n)}`).join("\n"); };
+const depts = (li, key) => { const { T, W } = makeText(li); return T("bookAt", { f: W(FACILITY[PATIENTS[key].facility].short) }) + "\n" + DEPTS.map(([, n], i) => `B${i + 1} ${W(n)}`).join("\n"); };
 function slots(li, key, d) {
-  const { T, W } = makeText(li), out = []; let i = 0;
-  for (const day of nextWorkingDays(3, true)) for (const t of ["0930", "1100", "1230"]) out.push(`B${d}${"ABCDEFGHI"[i++]} ${prettyDay(day)} ${prettyTime(t)}`);
+  const { T, W, D, Tm } = makeText(li), out = []; let i = 0;
+  for (const day of nextWorkingDays(3, true)) for (const t of ["0930", "1100", "1230"]) out.push(`B${d}${"ABCDEFGHI"[i++]} ${D(day)} ${Tm(t)}`);
   return T("pickTime", { d: W(DEPTS[d - 1][1]) }) + "\n" + out.join("\n");
 }
 function confirm(li, key, d, letter) {
-  const { T, W } = makeText(li), idx = "ABCDEFGHI".indexOf(letter);
+  const { T, W, D, Tm } = makeText(li), idx = "ABCDEFGHI".indexOf(letter);
   const day = nextWorkingDays(3, true)[Math.floor(idx / 3)], t = ["0930", "1100", "1230"][idx % 3];
   const p = PATIENTS[key], code = DEPTS[d - 1][0];
   const ref = "APT-" + (hash(key + code + day + t) % 1e6).toString().padStart(6, "0");
-  return `${T("booked", { r: ref })}\n${W(p.name)}\n${W(DEPTS[d - 1][1])}, ${FACILITY[p.facility].name}\n${prettyDay(day)} ${T("at")} ${prettyTime(t)}\n${T("bring")}`;
+  return `${T("booked", { r: ref })}\n${W(p.name)}\n${W(DEPTS[d - 1][1])}, ${W(FACILITY[p.facility].name)}\n${D(day)} ${T("at")} ${Tm(t)}\n${T("bring")}`;
 }
 function history(li, key) {
-  const { T, W } = makeText(li), p = PATIENTS[key];
-  const up = p.visits.filter((v) => v.upcoming).map((v) => T("next", { v: `${v.date} ${v.what}` })).join("\n");
-  const past = p.visits.filter((v) => !v.upcoming).map((v) => `${v.date}: ${v.what} (${v.place})`).join("\n");
+  const { T, W, Dt } = makeText(li), p = PATIENTS[key];
+  const up = p.visits.filter((v) => v.upcoming).map((v) => T("next", { v: `${Dt(v.date)} ${W(v.what)}` })).join("\n");
+  const past = p.visits.filter((v) => !v.upcoming).map((v) => `${Dt(v.date)}: ${W(v.what)} (${W(v.place)})`).join("\n");
   return [T("historyH", { n: W(p.name) }), T("bloodAllergy", { b: p.blood, a: W(p.allergies) }), p.pregnancy ? W(p.pregnancy) : "", up, past, T("clinical")].filter(Boolean).join("\n");
 }
-const meds = (li, key) => { const { T } = makeText(li), p = PATIENTS[key]; return [T("medsH"), T("now"), ...p.meds.current.map((m) => `- ${m.n}: ${m.d}`), T("stopped"), ...p.meds.past.map((m) => `- ${m.n} (${m.d})`), T("clinical")].filter(Boolean).join("\n"); };
+const meds = (li, key) => { const { T, W } = makeText(li), p = PATIENTS[key]; return [T("medsH"), T("now"), ...p.meds.current.map((m) => `- ${W(m.n)}: ${W(m.d)}`), T("stopped"), ...p.meds.past.map((m) => `- ${W(m.n)} (${W(m.d)})`)].join("\n"); };
 const sch = (id) => SCHEMES.find((s) => s.id === id);
 function mySchemes(li, key) {
   const { T, W } = makeText(li), p = PATIENTS[key];
@@ -83,9 +84,9 @@ function schemeInfo(li, key, i) {
   const has = MY_SCHEMES[key].some(([id, st]) => id === s.id && st === "active");
   return `${s.n[li]}\n${T("youGet")}: ${s.d[li]}\n${T("forWho")}: ${s.f[li]}${has ? "\n" + T("youHave") : ""}\n${T("reply6b")}`;
 }
-const ration = (li, key) => { const { T, W } = makeText(li), r = PATIENTS[key].ration; return `${W(RATION[r.colour].label).toUpperCase()}\n${T("no")} ${r.no}\n${T("members")}: ${r.members}\n${W(r.cat)}\n${T("shop")}: ${r.shop}\n${T("monthly")}: ${W(r.grain)}`; };
+const ration = (li, key) => { const { T, W } = makeText(li), r = PATIENTS[key].ration; return `${W(RATION[r.colour].label).toUpperCase()}\n${T("no")} ${r.no}\n${T("members")}: ${r.members}\n${W(r.cat)}\n${T("shop")}: ${W(r.shop)}\n${T("monthly")}: ${W(r.grain)}`; };
 const family = (li, key) => { const { T, W } = makeText(li), p = PATIENTS[key]; return T("familyH") + "\n" + (p.family.length ? p.family.map((f) => `${W(f.name)}, ${W(f.rel)}, ABHA ${f.abha}`).join("\n") : W(p.familyNote)); };
-const help = (li, key) => { const { T } = makeText(li), f = FACILITY[PATIENTS[key].facility]; return `${T("centreH")}\n${f.name}\nOPD ${f.opd}\n${T("helpH")}\n${T("h108")}\n${T("h104")}\n${T("h14416")}`; };
+const help = (li, key) => { const { T, W } = makeText(li), f = FACILITY[PATIENTS[key].facility]; return `${T("centreH")}\n${W(f.name)}\nOPD ${W(f.opd)}\n${T("helpH")}\n${T("h108")}\n${T("h104")}\n${T("h14416")}`; };
 
 /* Decide the reply. `st` is { key, li } remembered for this sender (or null).
    Returns { text, st } — text is null when the SMS isn't meant for the bot (personal texts on the phone are left alone). */
