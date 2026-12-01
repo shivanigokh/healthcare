@@ -1,4 +1,11 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body><title>ABHA Seva SMS</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ABHA Seva"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f9f9f9">
+<link rel="apple-touch-icon" href="/icons/icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png"><link rel="icon" type="image/svg+xml" href="/icons/logo.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<style>html,body{margin:0}</style></head><body><title>ABHA Seva</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -14,55 +21,68 @@
 [hidden]{display:none!important}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f);margin:0;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-.stage{min-height:100svh;display:flex;align-items:center;justify-content:center;gap:40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px}
-.side{max-width:300px;display:flex;flex-direction:column;gap:14px}
-.side h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.15}
-.side p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
-.side .note{font-size:12px;background:var(--surface);border-radius:12px;padding:10px 12px;color:var(--muted);border:1px solid var(--line)}
-.side button{font:inherit;font-weight:600;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--blue);border-radius:12px;padding:10px 14px;cursor:pointer;align-self:flex-start}
-.phone{width:min(400px,100%);height:min(820px,calc(100svh - 48px));background:var(--surface);border-radius:44px;box-shadow:0 0 0 10px #fff,0 0 0 11px #E3E7EF,0 30px 60px rgba(30,58,110,.18);display:flex;flex-direction:column;overflow:hidden;position:relative}
-.status{display:flex;justify-content:space-between;align-items:center;padding:14px 26px 4px;font-size:14px;font-weight:600}
+/* ---------- Messages (iOS) look for the SMS conversation ---------- */
+.stage{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px;background:#F2F2F7}
+.phone{--ios:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Inter",system-ui,sans-serif;--green:#007AFF;--gray:#E9E9EB;--sys:#007AFF;--label2:#8E8E93;
+  width:min(390px,100%);height:min(844px,calc(100svh - 70px));background:#fff;border-radius:54px;box-shadow:0 0 0 11px #1C1C1E,0 0 0 13px #3A3A3C,0 30px 70px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden;position:relative;font-family:var(--ios);color:#000;-webkit-font-smoothing:antialiased}
+.status{display:flex;justify-content:space-between;align-items:center;padding:16px 30px 0 34px;height:50px;font-size:16px;font-weight:600;letter-spacing:-.01em}
 .status svg{height:12px}
-.head{display:flex;align-items:center;gap:12px;padding:8px 16px 12px;border-bottom:1px solid var(--line)}
-.head .back{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--blue);flex:none}
-.av{width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
-.who{min-width:0;flex:1}
-.who b{display:block;font-size:16px;font-weight:600}
-.who small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.reset{border:0;background:var(--field);color:var(--muted);font:inherit;font-size:12px;font-weight:600;border-radius:10px;padding:8px 10px;cursor:pointer}
-.chat{flex:1;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:4px;scroll-behavior:smooth}
-.day{align-self:center;font-size:11px;font-weight:600;color:var(--muted);background:var(--field);border-radius:999px;padding:4px 10px;margin:6px 0 10px}
-.msg{max-width:82%;padding:10px 13px;border-radius:18px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;animation:pop .18s ease-out}
-.msg.bot{align-self:flex-start;background:var(--bot);color:var(--ink);border-bottom-left-radius:6px}
-.msg.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:6px}
-.meta{font-size:10.5px;color:var(--muted);margin:2px 6px 8px;font-variant-numeric:tabular-nums}
-.meta.me{align-self:flex-end}
-.meta.bot{align-self:flex-start}
-.typing{align-self:flex-start;background:var(--bot);border-radius:18px;border-bottom-left-radius:6px;padding:12px 14px;display:flex;gap:4px}
-.typing i{width:7px;height:7px;border-radius:50%;background:#A8AEBF;animation:blink 1s infinite}
-.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
-@keyframes blink{0%,80%,100%{opacity:.3}40%{opacity:1}}
-@keyframes pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 14px 4px;scrollbar-width:none}
+.head{position:relative;display:flex;flex-direction:column;align-items:center;padding:4px 12px 8px;background:rgba(249,249,249,.94);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid rgba(60,60,67,.29);z-index:2}
+.head .back{position:absolute;left:6px;top:14px;border:0;background:none;color:var(--sys);padding:6px;cursor:pointer;display:flex;align-items:center}
+.head .back svg{width:13px;height:22px}
+.head .vid{position:absolute;right:14px;top:18px;color:var(--sys);display:flex}
+.av{width:52px;height:52px;border-radius:50%;overflow:hidden;flex:none;display:block}
+.av img{width:100%;height:100%;display:block}
+.who{display:flex;align-items:center;gap:2px;margin-top:4px;font-size:11px;color:#000}
+.who b{font-weight:400}
+.who svg{width:7px;height:11px;color:#C4C4C7}
+.chat{flex:1;overflow-y:auto;padding:10px 16px 8px;display:flex;flex-direction:column;gap:2px;scroll-behavior:smooth;background:#fff}
+.day{align-self:center;text-align:center;font-size:11px;line-height:1.35;color:var(--label2);margin:6px 0 10px;white-space:pre-line}
+.day b{font-weight:600}
+.msg{position:relative;max-width:75%;padding:7px 12px;border-radius:18px;font-size:17px;line-height:22px;letter-spacing:-.4px;white-space:pre-wrap;overflow-wrap:anywhere;animation:pop .18s ease-out}
+.msg.gap{margin-top:8px}
+.msg.bot{align-self:flex-start;background:var(--gray);color:#000}
+.msg.me{align-self:flex-end;background:var(--green);color:#fff}
+.msg.tail.me{margin-right:2px}.msg.tail.bot{margin-left:2px}
+.msg.tail::before,.msg.tail::after{content:"";position:absolute;bottom:0;height:20px}
+.msg.me.tail::before{right:-7px;width:20px;background:var(--green);border-bottom-left-radius:16px 14px}
+.msg.me.tail::after{right:-26px;width:26px;background:#fff;border-bottom-left-radius:10px}
+.msg.bot.tail::before{left:-7px;width:20px;background:var(--gray);border-bottom-right-radius:16px 14px}
+.msg.bot.tail::after{left:-26px;width:26px;background:#fff;border-bottom-right-radius:10px}
+.delivered{align-self:flex-end;font-size:11px;font-weight:600;color:var(--label2);margin:2px 4px 4px}
+.typing{position:relative;align-self:flex-start;background:var(--gray);border-radius:18px;padding:12px 14px;display:flex;gap:4px;margin:8px 0 0 2px}
+.typing i{width:8px;height:8px;border-radius:50%;background:#8E8E93;animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.35}40%{opacity:1}}
+@keyframes pop{from{transform:translateY(6px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 14px 2px;scrollbar-width:none;background:#fff}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;font:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 12px;cursor:pointer;white-space:nowrap}
-.chip b{color:var(--blue);font-weight:700;margin-right:4px}
-.compose{display:flex;align-items:center;gap:8px;padding:8px 12px calc(14px + env(safe-area-inset-bottom,0px))}
-.compose input{flex:1;min-width:0;font:inherit;font-size:15px;border:0;background:var(--field);border-radius:999px;padding:13px 16px;color:var(--ink)}
-.compose input:focus{outline:2px solid var(--blue);outline-offset:0}
-.send{width:46px;height:46px;border-radius:50%;border:0;background:var(--blue);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
-.send:disabled{background:#C9D6EA;cursor:default}
-.send svg{width:20px;height:20px}
-button:focus-visible,.chip:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-@media (max-width:820px){.side{display:none}}
-@media (max-width:520px){
-  .stage{padding:0}
+.chip{flex:none;font:inherit;font-family:var(--ios);font-size:15px;border:.5px solid #C6C6C8;background:#fff;color:#000;border-radius:999px;padding:7px 13px;cursor:pointer;white-space:nowrap;letter-spacing:-.2px}
+.chip b{color:var(--sys);font-weight:600;margin-right:5px}
+.compose{display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));background:#fff}
+.plus{width:34px;height:34px;border-radius:50%;border:0;background:#E9E9EB;color:#7C7C80;display:grid;place-items:center;flex:none;padding:0}
+.plus svg{width:16px;height:16px}
+.field{flex:1;min-width:0;display:flex;align-items:center;border:1px solid #C7C7CC;border-radius:18px;min-height:36px;padding:0 4px 0 13px}
+.field input{flex:1;min-width:0;font-family:var(--ios);font-size:17px;letter-spacing:-.4px;border:0;background:none;padding:6px 0;color:#000;outline:none}
+.field input::placeholder{color:#C4C4C6}
+.field .mic{color:#8E8E93;display:flex;padding:0 6px}
+.send{width:28px;height:28px;border-radius:50%;border:0;background:var(--green);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;padding:0;margin:3px 0}
+.send svg{width:16px;height:16px}
+.compose .send:disabled{display:none}
+.compose:has(.send:not(:disabled)) .mic{display:none}
+.phone .compose{padding-bottom:30px}
+.homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#000;opacity:.9;pointer-events:none}
+.below{font-size:13px;color:#6E6E73}
+.below a{color:var(--blue);text-decoration:none;font-weight:600}
+button:focus-visible,.chip:focus-visible{outline:3px solid #007AFF;outline-offset:2px}
+@media (max-width:520px),(display-mode:standalone){
+  .stage{padding:0;background:#fff;gap:0}
   .phone{width:100%;height:100svh;border-radius:0;box-shadow:none}
-  .status{display:none}
-  .head{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+  .status,.homebar,.below{display:none}
+  .phone .compose{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .head{padding-top:calc(6px + env(safe-area-inset-top,0px))}
+  .head .back{top:calc(16px + env(safe-area-inset-top,0px))}.head .vid{top:calc(20px + env(safe-area-inset-top,0px))}
 }
-.side .screenbtn{background:var(--navy);color:#fff;border-color:var(--navy)}
-.head .tvlink{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--blue);background:var(--field);flex:none}
 /* token screen: one hospital, today, every token visible at once, grouped by time slot */
 body.tvmode{background:#fff;overflow:hidden}
 body.pickmode{background:#fff}
@@ -78,60 +98,32 @@ body.pickmode{background:#fff}
 .tvact .primary{background:var(--blue);border-color:var(--blue);color:#fff;padding:7px 16px;box-shadow:0 8px 20px rgba(74,143,227,.3)}
 .tvact .primary:disabled{background:#C9D6EA;border-color:#C9D6EA;box-shadow:none;cursor:default}
 .tvact .danger{color:#E5446D}
-.board{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
-.col{border-radius:22px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-.colh{margin:0;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:14px 20px;color:#fff;font-size:clamp(22px,2.2vw,32px);font-weight:700;letter-spacing:-.01em}
-.colh small{font-size:clamp(13px,1.1vw,16px);font-weight:600;opacity:.85}
-.wait{background:#F3F6FB}.wait .colh{background:var(--navy)}
-.nextrow{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;margin:14px 14px 6px;padding:14px 18px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 3px var(--blue)}
-.nextrow.new{animation:pop .35s ease-out}
-.nlbl{font-size:14px;font-weight:800;letter-spacing:.12em;color:var(--blue);display:flex;flex-direction:column}
-.nlbl small{font-size:12px;letter-spacing:0;font-weight:600;color:#5B6B86}
-.ncode{font-size:clamp(48px,5vw,80px);font-weight:800;line-height:1;color:var(--blue);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.nmeta{display:flex;flex-direction:column;gap:2px;min-width:0}
-.nmeta b{font-size:18px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nmeta span{font-size:14px;color:var(--muted)}
-.nextrow.empty .ncode{color:#B0BFD8}
-.wgrid{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:min-content;align-content:start;column-gap:14px;padding:4px 18px 0}
-.wt{display:flex;align-items:baseline;gap:10px;padding:8px 4px;border-bottom:1px dashed #D5DCE8;min-width:0}
-.wt .c{font-size:clamp(30px,2.9vw,44px);font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.05}
-.wt .t{font-size:13px;color:var(--muted);white-space:nowrap}
-.wt.new .c{color:var(--blue)}.wt.new{animation:pop .3s ease-out}
-.hint{padding:0 20px 16px;font-size:15px;color:var(--muted)}.hint:empty{display:none}
-.colfoot{padding:8px 20px 14px;font-size:14px;font-weight:600;color:var(--muted)}
-.go{background:#EEF8F1}.go .colh{background:#1F8A4C}
-.hero{margin:14px;border-radius:18px;background:#1F8A4C;color:#fff;padding:18px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;position:relative;overflow:hidden}
-.hero.flash::after{content:"";position:absolute;inset:0;background:#fff;animation:nowflash 1.2s ease-out forwards}
-.hero.flash .hcode{animation:beat 1s ease-in-out 3}
-@keyframes beat{50%{transform:scale(1.06)}}
-.hcode{font-size:clamp(84px,10vw,170px);font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.hroom{font-size:clamp(20px,2vw,30px);font-weight:700;background:rgba(255,255,255,.18);border-radius:999px;padding:6px 18px}
-.hroom:empty{display:none}
-.hname{font-size:clamp(16px,1.5vw,22px);font-weight:600;opacity:.9}
-.hero.empty{background:#CFE7D8;color:#2F6B47}
-.earlier{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 18px 14px;gap:6px}
-.elbl{font-size:13px;font-weight:700;letter-spacing:.04em;color:#2F6B47}
-.egrid{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:min-content;align-content:start;column-gap:14px}
-.et{display:flex;align-items:baseline;gap:8px;padding:6px 2px;border-bottom:1px dashed #BFDCC9}
-.et .c{font-size:clamp(26px,2.4vw,38px);font-weight:700;color:#1F8A4C;font-variant-numeric:tabular-nums;line-height:1.05}
-.et .t{font-size:12px;color:#5D7F69;white-space:nowrap}
-.enone{font-size:14px;color:#7FA58C;padding:6px 2px}
-.miss{font-size:14px;color:#2F6B47;background:#fff;border-radius:12px;padding:9px 12px}
-.info{background:#fff;border:1px solid var(--line);padding:16px;gap:12px}
-.stat{border-radius:16px;background:var(--field);padding:14px 16px;display:flex;flex-direction:column;gap:2px}
-.stat b{font-size:clamp(30px,3vw,46px);font-weight:800;color:var(--navy);line-height:1.05;font-variant-numeric:tabular-nums}
-.stat span{font-size:14px;color:var(--ink);font-weight:600}
-.stat small{font-size:12px;color:var(--muted)}
-.how{list-style:none;margin:auto 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
-.how li{display:flex;gap:12px;align-items:flex-start;font-size:15px;font-weight:600;color:var(--ink)}
-.how li small{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:2px}
-.how i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700}
-.how .g{color:#1F8A4C}
-.ticker{display:flex;gap:40px;overflow:hidden;white-space:nowrap;background:var(--navy);color:#fff;border-radius:12px;padding:10px 0;font-size:15px}
-.tk2{display:flex;gap:56px;padding-left:24px;animation:tick 50s linear infinite;width:max-content}.ticker span{flex:none}
-.ticker b{color:#9FE3B5}
-@keyframes tick{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 28px))}}
-@media (prefers-reduced-motion:reduce){.tk2{animation:none}}
+.nowline{display:flex;align-items:center;gap:10px;font-size:clamp(16px,1.5vw,22px);color:var(--muted);font-weight:500}
+.nowline i{width:10px;height:10px;border-radius:50%;background:#1F8A4C;box-shadow:0 0 0 4px rgba(31,138,76,.15);flex:none}
+.nowline b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.nowline.flash b{animation:beat 1s ease-in-out 2}
+@keyframes beat{50%{color:#1F8A4C}}
+.q{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2.1fr);gap:18px}
+.qnext{border-radius:28px;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:24px;min-height:0;position:relative;overflow:hidden}
+.qnext.new::after{content:"";position:absolute;inset:0;background:#4A8FE3;animation:nowflash 1.2s ease-out forwards}
+.qnext .qlbl{color:#C9D6EA}
+.qnext .qlbl small{color:#9FB2D3}
+.qcode{font-size:clamp(110px,14vw,240px);font-weight:800;line-height:.95;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.qroom{font-size:clamp(18px,1.7vw,26px);font-weight:700;background:rgba(255,255,255,.14);border-radius:999px;padding:6px 18px}
+.qroom:empty{display:none}
+.qwait{font-size:clamp(16px,1.4vw,22px);color:#C9D6EA}
+.qnext.empty .qcode{color:#5C77A6}
+.qlbl{font-size:15px;font-weight:800;letter-spacing:.14em;color:var(--muted)}
+.qlbl small{font-size:13px;font-weight:600;letter-spacing:0;margin-left:6px}
+.qrest{display:flex;flex-direction:column;gap:12px;min-height:0;border:1px solid var(--line);border-radius:28px;padding:20px 22px;background:#FAFBFD}
+.qgrid{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:min-content;align-content:start;gap:12px}
+.qt{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.qt .c{font-size:clamp(34px,3.3vw,52px);font-weight:700;color:var(--navy);line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.qt .w{font-size:14px;color:var(--muted);font-weight:500}
+.qt.new{border-color:var(--blue);box-shadow:0 0 0 2px rgba(74,143,227,.25);animation:pop .3s ease-out}
+.qempty{color:#B0B5C3;font-size:16px}
+.qmore{font-size:15px;font-weight:600;color:var(--muted)}
+.qmore:empty{display:none}
 .tvmain{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:minmax(0,1fr) auto;gap:16px}
 .nextc{border-radius:24px;background:#EAF2FD;box-shadow:inset 0 0 0 3px var(--blue);color:var(--navy);padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px;min-height:0;overflow:hidden;position:relative}
 .nextc .lbl{font-size:15px;font-weight:700;letter-spacing:.1em;color:var(--blue)}
@@ -205,38 +197,34 @@ body.pickmode{background:#fff}
 .dcard .st{font-size:13px;font-weight:600;color:var(--ink);margin-top:4px}
 .toast{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:600;font-size:16px;border-radius:999px;padding:11px 20px;box-shadow:0 12px 30px rgba(30,58,110,.3);animation:pop .25s ease-out;z-index:5;max-width:calc(100% - 32px);text-align:center}
 @media (max-width:1100px){.slots{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}}
-@media (max-width:820px){body.tvmode{overflow:auto}.tv{height:auto;min-height:100svh}.tvmain{grid-template-columns:1fr}.board{grid-template-columns:1fr}.wgrid,.egrid{overflow:visible}.slots{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:auto;overflow:visible}.tvmain{overflow:visible;grid-template-rows:auto}.uprow{flex-wrap:wrap}.tvclock{margin-left:0;text-align:start}}
+@media (max-width:820px){body.tvmode{overflow:auto}.tv{height:auto;min-height:100svh}.tvmain{grid-template-columns:1fr}.q{grid-template-columns:1fr}.qgrid{overflow:visible}.slots{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:auto;overflow:visible}.tvmain{overflow:visible;grid-template-rows:auto}.uprow{flex-wrap:wrap}.tvclock{margin-left:0;text-align:start}}
 @media (prefers-reduced-motion:reduce){.now.flash::after,.tk.new,.toast{animation:none}}
 @media (prefers-reduced-motion:reduce){.msg{animation:none}.typing i{animation:none;opacity:.6}.chat{scroll-behavior:auto}}
 </style>
 
 <section id="phoneView">
 <div class="stage">
-  <div class="side">
-    <h1>ABHA Seva over SMS</h1>
-    <p>A simulation of the SMS helpline. Text your ABHA number, get a numbered menu, and reply with a number. Same replies, same length, as the real bot.</p>
-    <p>Tap a suggestion under the chat, or type your own reply. Send <b>L</b> any time to switch language: English, मराठी, हिंदी, اردو, ગુજરાતી.</p>
-    <p class="note">Demo ABHA numbers: 91-4021-7735-<b>0019</b> (Santosh), <b>0027</b> (Meena, pregnant), <b>0035</b> (Gangadhar, 74). All records are made up.</p>
-    <p>All three demo patients go to <b>Sassoon General Hospital, Pune</b>. Booking a time today (2) or asking for a walk-in token (1) puts the token on that department's display. Open this page on your laptop, choose <b>Token screens</b>, then the department.</p>
-    <button class="screenbtn" type="button" data-go="#screen">Token screens</button>
-  </div>
-
-  <div class="phone" role="application" aria-label="SMS conversation with ABHA Seva">
-    <div class="status" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 56 12" fill="#1B2A4E"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="22" height="10" rx="3" fill="none" stroke="#1B2A4E" stroke-width="1.4"/><rect x="32" y="3" width="15" height="6" rx="1.5"/><rect x="53" y="4" width="2" height="4" rx="1"/></svg></div>
+  <div class="phone" role="application" aria-label="Messages: ABHA Seva">
+    <div class="status" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 74 12"><g fill="#000"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><path d="M30 3.2a10 10 0 0 1 13 0l-1.4 1.5a8 8 0 0 0-10.2 0zM32.6 6a6 6 0 0 1 7.8 0L39 7.5a4 4 0 0 0-5 0zM36.5 11l-1.9-2a2.6 2.6 0 0 1 3.8 0z"/><rect x="50" y="1" width="21" height="10" rx="3" fill="none" stroke="#000" opacity=".4"/><rect x="52" y="3" width="15" height="6" rx="1.5"/><rect x="72" y="4.5" width="1.5" height="3" rx=".7" opacity=".4"/></g></svg></div>
     <div class="head">
-      <span class="back" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>
-      <div class="av" aria-hidden="true">AS</div>
-      <div class="who"><b>ABHA Seva</b><small>SMS · +91 90040 14477 · <span id="demoW">demo</span></small></div>
-      <a class="tvlink" href="#screen" aria-label="Open the token screen" title="Token screen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></a>
-      <button class="reset" id="reset" type="button">Restart</button>
+      <button class="back" id="reset" type="button" aria-label="Back"><svg viewBox="0 0 13 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2 2 11l9 9"/></svg></button>
+      <span class="av"><img alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM0QThGRTMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxRTNBNkUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0idXJsKCNnKSIvPgogIDxwYXRoIGQ9Ik0yNTYgMTA0Yy05MiAwLTE2NiA2MC0xNjYgMTM2IDAgNDMgMjQgODEgNjEgMTA2LTMgMjQtMTQgNDctMzMgNjYgMzgtMyA3Mi0xNyA5Ny0zOCAxMyAyIDI3IDMgNDEgMyA5MiAwIDE2Ni02MSAxNjYtMTM3UzM0OCAxMDQgMjU2IDEwNHoiIGZpbGw9IiNmZmYiLz4KICA8cGF0aCBkPSJNMjMyIDE2OGg0OHY0OGg0OHY0OGgtNDh2NDhoLTQ4di00OGgtNDh2LTQ4aDQ4eiIgZmlsbD0iI0U1NDQ2RCIvPgo8L3N2Zz4K"></span>
+      <div class="who"><b>ABHA Seva</b><svg viewBox="0 0 7 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m1.5 1.5 4 4-4 4"/></svg></div>
+      <span class="vid" aria-hidden="true"><svg width="26" height="18" viewBox="0 0 26 18" fill="currentColor"><rect x="0" y="1" width="18" height="16" rx="4"/><path d="m19 7 6-4v12l-6-4z"/></svg></span>
     </div>
-    <div class="chat" id="chat" aria-live="polite"><div class="day">Today</div></div>
+    <div class="chat" id="chat" aria-live="polite"><div class="day"></div></div>
     <div class="chips" id="chips" role="group" aria-label="Suggested replies"></div>
     <form class="compose" id="form" autocomplete="off">
-      <input id="input" type="text" inputmode="text" placeholder="Text message" aria-label="Type a text message" maxlength="160">
-      <button class="send" id="send" type="submit" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6l-.1 6.5L15 12l-11.7 1.9z"/></svg></button>
+      <button class="plus" type="button" aria-label="Apps" tabindex="-1"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 2v12M2 8h12"/></svg></button>
+      <div class="field">
+        <input id="input" type="text" inputmode="text" placeholder="iMessage" aria-label="iMessage" maxlength="160" enterkeyhint="send">
+        <span class="mic" aria-hidden="true"><svg width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="1" width="6" height="11" rx="3"/><path d="M1 9a6 6 0 0 0 12 0M7 15v4"/></svg></span>
+        <button class="send" id="send" type="submit" aria-label="Send" disabled><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></button>
+      </div>
     </form>
+    <div class="homebar"></div>
   </div>
+  <p class="below"><a href="#screen">Token screens</a></p>
 </div>
 </section>
 
@@ -246,30 +234,21 @@ body.pickmode{background:#fff}
       <div><div class="tvbrand">Sassoon General Hospital, Pune</div><div class="tvdept"><b id="tvDeptEn"></b><span id="tvDeptLoc"></span><span class="rm" id="tvRoom"></span></div></div>
       <div class="tvclock"><b id="tvClock">--:--</b><span id="tvDate"></span></div>
     </header>
-    <div class="board">
-      <section class="col wait" aria-label="Please wait">
-        <h2 class="colh"><span>Please wait</span><small>कृपया थांबा · कृपया प्रतीक्षा करें</small></h2>
-        <div class="nextrow" id="nextRow">
-          <div class="nlbl">NEXT<small>पुढील · अगला</small></div>
-          <div class="ncode" id="nextCode">—</div>
-        </div>
-        <div class="wgrid" id="waitGrid"></div>
-        <div class="colfoot" id="waitMore"></div>
+    <div class="nowline" id="nowLine"><i></i><span id="nowTxt">Queue opens soon</span></div>
+    <div class="q">
+      <section class="qnext" id="nextRow" aria-live="assertive" aria-label="Next token">
+        <div class="qlbl">NEXT <small>पुढील · अगला</small></div>
+        <div class="qcode" id="nextCode">—</div>
+        <div class="qroom" id="nextRoom"></div>
+        <div class="qwait" id="nextWait"></div>
       </section>
-      <section class="col go" aria-live="assertive" aria-label="Please go in">
-        <h2 class="colh"><span>Please go in</span><small>आत जा · अंदर जाइए</small></h2>
-        <div class="hero" id="nowCard">
-          <div class="hcode" id="nowCode">—</div>
-          <div class="hroom" id="nowRoom"></div>
-        </div>
-        <div class="hint" id="nowName"></div>
-        <div class="earlier">
-          <div class="elbl">Called earlier · आधी बोलावलेले · पहले बुलाए गए</div>
-          <div class="egrid" id="earlierGrid"></div>
-        </div>
+      <section class="qrest" aria-label="Coming up">
+        <div class="qlbl">COMING UP <small>पुढचे क्रमांक · आगामी नंबर</small></div>
+        <div class="qgrid" id="waitGrid"></div>
+        <div class="qmore" id="waitMore"></div>
       </section>
     </div>
-    <footer class="tvfoot"><div class="tvact"><button type="button" data-go="#screen">All departments</button><button type="button" id="tvDemo">Add demo patients</button><button type="button" id="tvReset" class="danger">Clear day</button><button type="button" id="tvMute">Sound on</button><button type="button" id="tvNext" class="primary" disabled>Call next ▸</button></div><span id="waitCount"></span><span class="live" id="tvMode"><i></i>Connecting…</span><a href="#">Show SMS phone</a></footer>
+    <footer class="tvfoot" id="staff" hidden><div class="tvact"><button type="button" data-go="#screen">All departments</button><button type="button" id="tvDemo">Fill queue</button><button type="button" id="tvReset" class="danger">Clear day</button><button type="button" id="tvMute">Sound on</button><button type="button" id="tvNext" class="primary" disabled>Call next ▸</button></div><span id="waitCount"></span><span class="live" id="tvMode"><i></i>Connecting…</span><a href="#">Messages</a></footer>
   </div>
   <div class="toast" id="toast" role="status" hidden></div>
   <div class="bcast" id="bcast" role="status" hidden><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><div class="lines" id="bcastLines"></div><button type="button" class="stop" id="bcastStop" hidden>Stop</button></div>
@@ -278,9 +257,9 @@ body.pickmode{background:#fff}
 <section id="pickView" hidden>
   <div class="pick">
     <div><div class="tvbrand">Sassoon General Hospital, Pune</div><div class="tvsub">OPD token screens · ओपीडी टोकन स्क्रीन · ओपीडी टोकन स्क्रीन</div></div>
-    <p>Each department has its own display outside its room. Open the one this laptop is standing in for. Patients booked from the SMS phone appear only on their department's screen.</p>
+    <p>Each department has its own display outside its room. Open the one this laptop is standing in for. Patients booked by SMS appear only on their department's screen.</p>
     <div class="pickgrid" id="pickGrid"></div>
-    <div class="tvfoot"><span class="live" id="pickMode"><i></i>Connecting…</span><a href="#">Show SMS phone</a></div>
+    <div class="tvfoot"><span class="live" id="pickMode"><i></i>Connecting…</span><a href="#">Messages</a></div>
   </div>
 </section>
 
@@ -605,11 +584,11 @@ function reply(from, msg) {
 const LANGS = [["en", "English"], ["mr", "मराठी"], ["hi", "हिंदी"], ["ur", "اردو"], ["gu", "ગુજરાતી"]];
 
 const UI = {
-  intro: ["ABHA Seva (demo). Send your 14-digit ABHA number to start.\nTry: 91-4021-7735-0019 (Santosh), ..0027 (Meena) or ..0035 (Gangadhar).",
-    "ABHA सेवा (डेमो). सुरू करण्यासाठी तुमचा 14 अंकी ABHA क्रमांक पाठवा.\nउदा. 91-4021-7735-0019 (संतोष), ..0027 (मीना), ..0035 (गंगाधर).",
-    "ABHA सेवा (डेमो). शुरू करने के लिए अपना 14 अंकों का ABHA नंबर भेजें.\nजैसे 91-4021-7735-0019 (संतोष), ..0027 (मीना), ..0035 (गंगाधर).",
-    "ABHA سیوا (ڈیمو). شروع کرنے کے لیے اپنا 14 ہندسوں کا ABHA نمبر بھیجیں۔\nمثلاً 91-4021-7735-0019 (سنتوش)، ..0027 (مینا)، ..0035 (گنگادھر)۔",
-    "ABHA સેવા (ડેમો). શરૂ કરવા તમારો 14 અંકનો ABHA નંબર મોકલો.\nદા.ત. 91-4021-7735-0019 (સંતોષ), ..0027 (મીના), ..0035 (ગંગાધર)."],
+  intro: ["ABHA Seva. Send your 14-digit ABHA number to start.",
+    "ABHA सेवा. सुरू करण्यासाठी तुमचा 14 अंकी ABHA क्रमांक पाठवा.",
+    "ABHA सेवा. शुरू करने के लिए अपना 14 अंकों का ABHA नंबर भेजें.",
+    "ABHA سیوا. شروع کرنے کے لیے اپنا 14 ہندسوں کا ABHA نمبر بھیجیں۔",
+    "ABHA સેવા. શરૂ કરવા તમારો 14 અંકનો ABHA નંબર મોકલો."],
   langList: ["Language: L1 English, L2 मराठी, L3 हिंदी, L4 اردو, L5 ગુજરાતી"],
   langSet: ["Language: English.", "भाषा: मराठी.", "भाषा: हिंदी.", "زبان: اردو۔", "ભાષા: ગુજરાતી."],
   namaste: ["Namaste {n}. ABHA ..{d} linked.", "नमस्कार {n}. ABHA ..{d} जोडला.", "नमस्ते {n}. ABHA ..{d} जुड़ गया.", "السلام علیکم {n}۔ ABHA ..{d} جڑ گیا۔", "નમસ્તે {n}. ABHA ..{d} જોડાયું."],
@@ -939,15 +918,15 @@ function smsReply(text, st) {
 const CONTACT = "+919800000002";
 const chat = document.getElementById("chat"), chipsEl = document.getElementById("chips");
 const input = document.getElementById("input"), sendBtn = document.getElementById("send");
+const T0 = new Date();
+const startTime = () => { const t = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).format(T0).replace(":", ""); return toNative(st.li, fmtTime(st.li, t)); };
+let lastWho = null, deliveredEl = null;
 let busy = false, mB = null, clock = new Date(); clock.setHours(10, 12, 0, 0);
 const hhmm = () => { clock = new Date(clock.getTime() + 20000 + Math.random() * 40000); const h = clock.getHours(), m = String(clock.getMinutes()).padStart(2, "0"); return toNative(st.li, fmtTime(st.li, String(h).padStart(2, "0") + m)); };
 const Wd = (s) => (st.li ? (WORDS[s]?.[st.li - 1] ?? s) : s);
 const SMSW = ["SMS", "SMS", "SMS", "SMS", "SMS"];
 function chrome() {
-  document.getElementById("reset").textContent = Wd("Restart");
-  input.placeholder = Wd("Text message");
-  document.getElementById("demoW").textContent = Wd("Demo").toLowerCase();
-  document.querySelectorAll(".day").forEach((d) => { d.textContent = Wd("Today"); });
+  document.querySelectorAll(".day").forEach((d) => { d.innerHTML = ""; const b = document.createElement("b"); b.textContent = "iMessage"; d.append(b, "\n" + Wd("Today") + " " + startTime()); });
   document.documentElement.lang = LANGS[st.li][0];
 }
 const parts = (s) => { const n = [...s].length; return /[^\n\r -~]/.test(s) ? (n <= 70 ? 1 : Math.ceil(n / 67)) : (n <= 160 ? 1 : Math.ceil(n / 153)); };
@@ -955,16 +934,18 @@ let st = { key: null, li: 0 };
 const LANG_CHIPS = [["L1", "English"], ["L2", "मराठी"], ["L3", "हिंदी"], ["L4", "اردو"], ["L5", "ગુજરાતી"]];
 
 function bubble(text, who) {
-  const m = document.createElement("div"); m.className = `msg ${who}`;
+  if (who === "me" && deliveredEl) { deliveredEl.remove(); deliveredEl = null; }
+  const prev = chat.lastElementChild;
+  if (lastWho === who && prev?.classList.contains("msg")) prev.classList.remove("tail");
+  const m = document.createElement("div"); m.className = `msg ${who} tail${lastWho && lastWho !== who ? " gap" : ""}`;
   const rtl = /[\u0600-\u06FF]/.test(text); m.dir = rtl ? "rtl" : "ltr";
   for (const line of text.split("\n")) {
     const d = document.createElement("div"), mm = line.match(/^(\s*)([0-9۰-۹]{1,2}|B[0-9۰-۹][A-I]?|S[0-9۰-۹]{1,2}|L)(\s.*)$/);
     if (mm && rtl) { const c = document.createElement("bdi"); c.textContent = mm[2]; d.append(mm[1], c, mm[3]); } else d.textContent = line || "\u00a0";
     m.appendChild(d);
-  } chat.appendChild(m);
-  const meta = document.createElement("div"); meta.className = `meta ${who}`;
-  meta.textContent = who === "me" ? `${hhmm()} · ${Wd("Delivered")}` : `${hhmm()} · ${toNative(st.li, String(parts(text)))} SMS`;
-  chat.appendChild(meta);
+  }
+  chat.appendChild(m); lastWho = who;
+  if (who === "me") { deliveredEl = document.createElement("div"); deliveredEl.className = "delivered"; deliveredEl.textContent = Wd("Delivered"); chat.appendChild(deliveredEl); }
   chat.scrollTop = chat.scrollHeight;
 }
 function chipsFor(reply) {
@@ -1024,9 +1005,9 @@ async function send(text) {
 document.getElementById("form").addEventListener("submit", (e) => { e.preventDefault(); send(input.value); });
 input.addEventListener("input", () => { sendBtn.disabled = !input.value.trim(); });
 document.getElementById("reset").addEventListener("click", () => {
-  st = { key: null, li: 0 }; chat.innerHTML = '<div class="day">Today</div>'; chrome(); renderChips(chipsFor(null)); input.value = ""; sendBtn.disabled = true;
+  st = { key: null, li: 0 }; chat.innerHTML = '<div class="day"></div>'; lastWho = null; deliveredEl = null; chrome(); renderChips(chipsFor(null)); input.value = ""; sendBtn.disabled = true;
 });
-renderChips(chipsFor(null));
+chrome(); renderChips(chipsFor(null));
 
 /* ---------------- shared token queue: artifact db (syncs phone + laptop), else this browser only ---------------- */
 const todayKey = () => ymd(istNow());
@@ -1034,7 +1015,7 @@ let DEVICE = null;
 try { DEVICE = localStorage.getItem("abha-device"); if (!DEVICE) { DEVICE = Math.random().toString(36).slice(2, 10); localStorage.setItem("abha-device", DEVICE); } } catch { DEVICE = Math.random().toString(36).slice(2, 10); }
 let db = null;
 try { db = (await window.claude?.use?.("db")) || null; } catch { db = null; }
-const store = db ? dbStore(db) : localStore();
+const store = db ? dbStore(db) : ("EventSource" in window && !window.claude && location.protocol === "https:" ? relayStore("abha-seva-sassoon-q7x3m2") : localStore());
 function dbStore(db) {
   const col = db.collection("tokens");
   const map = (snap) => snap.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -1045,6 +1026,45 @@ function dbStore(db) {
     update: (id, patch) => col.doc(id).update(patch),
     remove: (id) => col.doc(id).delete(),
     subscribe: (day, cb, onErr) => col.where("day", "==", day).limit(500).onSnapshot((s) => cb(map(s), s.metadata), onErr),
+  };
+}
+/* outside claude.ai (the page on its own website): phone and laptop sync through a small public relay (ntfy.sh).
+   Every change is one event; each device replays today's events to rebuild the queue. Records are made up. */
+function relayStore(topic) {
+  const base = "https://ntfy.sh/" + topic, docs = new Map(), subs = new Set(), seen = new Set();
+  let resolveReady; const ready = new Promise((r) => (resolveReady = r));
+  const apply = (ev) => {
+    if (!ev || typeof ev !== "object") return;
+    if (ev.eid) { if (seen.has(ev.eid)) return; seen.add(ev.eid); }
+    if (ev.op === "set") for (const d of ev.docs || []) docs.set(d.id, d);
+    else if (ev.op === "patch") for (const [id, p] of ev.patches || []) { const o = docs.get(id); if (o) docs.set(id, { ...o, ...p }); }
+    else if (ev.op === "del") for (const id of ev.ids || []) docs.delete(id);
+  };
+  const emit = () => subs.forEach((f) => f());
+  const parse = (m) => { try { return JSON.parse(m); } catch { return null; } };
+  let last = "all";
+  (async () => {
+    try {
+      const r = await fetch(base + "/json?poll=1&since=12h");
+      for (const line of (await r.text()).split("\n")) { const o = parse(line); if (o?.event === "message") { apply(parse(o.message)); last = o.id; } }
+    } catch (e) { console.warn("relay poll failed", e); }
+    resolveReady(); emit();
+    const es = new EventSource(base + "/sse?since=" + (last === "all" ? Math.floor(Date.now() / 1000) : last));
+    es.onmessage = (e) => { const o = parse(e.data); if (o?.event === "message") { apply(parse(o.message)); emit(); } };
+  })();
+  const send = async (ev) => { ev.eid = Math.random().toString(36).slice(2) + Date.now().toString(36); apply(ev); emit();
+    const r = await fetch(base, { method: "POST", body: JSON.stringify(ev) }); if (!r.ok) throw new Error("relay " + r.status); };
+  const today = (day) => [...docs.values()].filter((t) => t.day === day);
+  return {
+    shared: true,
+    list: async (day) => { await ready; return today(day); },
+    add: (id, doc) => send({ op: "set", docs: [{ id, ...doc }] }),
+    addMany: (items) => send({ op: "set", docs: items.map(([id, doc]) => ({ id, ...doc })) }),
+    update: (id, patch) => send({ op: "patch", patches: [[id, patch]] }),
+    updateMany: (pairs) => send({ op: "patch", patches: pairs }),
+    remove: (id) => send({ op: "del", ids: [id] }),
+    removeMany: (ids) => send({ op: "del", ids }),
+    subscribe: (day, cb) => { const f = () => cb(today(day), { fromCache: false }); subs.add(f); ready.then(f); return () => subs.delete(f); },
   };
 }
 function localStore() {
@@ -1103,7 +1123,7 @@ const NAMES = ["Asha Pawar", "Ravi Shinde", "Sunita More", "Imran Shaikh", "Prak
   "Pooja Kulkarni", "Sanjay Bhosale", "Kavita Joshi", "Ganesh Wagh", "Rekha Salunkhe", "Ajay Chavan", "Shabana Sayyed", "Vinod Thorat", "Meera Kamble", "Dattatray Mane",
   "Snehal Karande", "Arif Mulla", "Ujwala Ghule", "Rohit Bhise", "Anjali Phadke", "Kiran Lokhande", "Nasreen Inamdar", "Balu Sonawane", "Priya Nikam", "Tukaram Jagtap",
   "Shweta Dalvi", "Yusuf Pathan", "Mangal Kadam", "Sachin Raut", "Jyoti Waghmare", "Abhay Gore", "Rupali Sawant", "Iqbal Bagwan", "Sarika Pawar", "Hemant Ingle"];
-const DEMO_SLOTS = [0, 0, 1, 2, 3, 5, 7]; // imaginary patients per department, booked for today at these times
+const DEMO_SLOTS = [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 6, 7, 8]; // imaginary patients per department, booked for today at these times
 let lastNextId = null, unsubScreen = null, known = null, lastList = [], lastNowId = null, soundOn = true, calling = false, resetArmed = 0, curDept = -1;
 const highlight = new Set();
 const order = (a, b) => (a.slot < b.slot ? -1 : a.slot > b.slot ? 1 : (a.pos || 0) - (b.pos || 0));
@@ -1219,27 +1239,34 @@ function renderScreen(all) {
   const now = calledList.find((t) => t.status === "called");
   const slotLabel = (t) => (t.slot === "2359" ? "Walk-in" : SLOTS.find((x) => x[0] === t.slot)?.[1] || "");
   const R = curDept + 1, minsAgo = (ts) => { const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? "just now" : `${m} min ago`; };
-  // Please go in
-  const hero = $("nowCard"); hero.classList.toggle("empty", !now);
-  $("nowCode").textContent = now ? now.code : "—";
-  $("nowRoom").textContent = now ? `→ ${ROOM.en(R)} · ${ROOM.mr(R)} · ${ROOM.hi(R)}` : "";
-  $("nowName").textContent = now ? "" : list.length ? "Press “Call next” to call the first token" : "Add demo patients, or book this department from the SMS phone";
-  if (now && now.id !== lastNowId) { if (lastNowId !== null) { hero.classList.remove("flash"); void hero.offsetWidth; hero.classList.add("flash"); } lastNowId = now.id; }
+  // wait estimate from the real gaps between calls today (typical 7 min per patient until there are enough)
+  const times = calledList.map((t) => t.calledAt).sort((a, b) => a - b), gaps = [];
+  for (let i = 1; i < times.length; i++) { const g = (times[i] - times[i - 1]) / 60000; if (g > 0.5 && g < 60) gaps.push(g); }
+  const per = gaps.length >= 2 ? gaps.slice(-6).reduce((a, b) => a + b, 0) / Math.min(6, gaps.length) : 7;
+  const elapsed = now ? Math.min(per - 1, (Date.now() - now.calledAt) / 60000) : 0;
+  const waitFor = (k) => { const m = Math.max(1, Math.round((k + 1) * per - elapsed)); return m < 60 ? `~${m} min` : `~${Math.floor(m / 60)} h ${m % 60} min`; };
+  // currently in: small text
+  const nl = $("nowLine"), nt = $("nowTxt"); nt.textContent = "";
+  if (now) { const b = document.createElement("b"); b.textContent = now.code; nt.append(`Now in ${ROOM.en(R)} · आत: `, b); }
+  else nt.textContent = list.length ? "Consultations start soon · लवकरच सुरू" : "No tokens yet today";
+  if (now && now.id !== lastNowId) { if (lastNowId !== null) { nl.classList.remove("flash"); void nl.offsetWidth; nl.classList.add("flash"); } lastNowId = now.id; }
   else if (lastNowId === null) lastNowId = now ? now.id : "";
-  const eg = $("earlierGrid"); eg.innerHTML = "";
-  const earlier = calledList.filter((t) => t !== now).slice(0, 6);
-  if (!earlier.length) { const n = document.createElement("div"); n.className = "enone"; n.textContent = "—"; eg.append(n); }
-  for (const t of earlier) { const el = document.createElement("div"); el.className = "et"; const c = document.createElement("span"); c.className = "c"; c.textContent = t.code; el.append(c); eg.append(el); }
-  // Please wait
+  // next: big
   const nx = waiting[0], nr = $("nextRow");
   nr.classList.toggle("empty", !nx);
   $("nextCode").textContent = nx ? nx.code : "—";
-  if (nx && nx.id !== lastNextId) { nr.classList.remove("new"); void nr.offsetWidth; nr.classList.add("new"); }
+  $("nextRoom").textContent = nx ? `${ROOM.en(R)} · ${ROOM.mr(R)} · ${ROOM.hi(R)}` : "";
+  $("nextWait").textContent = nx ? `Please be ready · ${waitFor(0)}` : "No one waiting";
+  if (nx && nx.id !== lastNextId && lastNextId !== null) { nr.classList.remove("new"); void nr.offsetWidth; nr.classList.add("new"); }
   lastNextId = nx ? nx.id : null;
+  // everyone after: many tiles with their own approx wait
   const wg = $("waitGrid"); wg.innerHTML = "";
-  const rest = waiting.slice(1), cap = Math.max(6, Math.floor(((wg.clientHeight || 400) - 4) / 62) * 3), shown = rest.length > cap ? rest.slice(0, cap - 1) : rest;
-  for (const t of shown) { const el = document.createElement("div"); el.className = "wt" + (highlight.has(t.id) ? " new" : ""); const c = document.createElement("span"); c.className = "c"; c.textContent = t.code; el.append(c); wg.append(el); }
-  $("waitMore").textContent = rest.length > shown.length ? `+${rest.length - shown.length} more waiting` : rest.length ? "" : nx ? "No one else waiting" : "";
+  const rest = waiting.slice(1);
+  const colsN = Math.max(1, Math.floor(((wg.clientWidth || 800) + 12) / 162)), rowsN = Math.max(1, Math.floor(((wg.clientHeight || 400) + 12) / 112));
+  const cap = colsN * rowsN, shown = rest.length > cap ? rest.slice(0, cap - 1) : rest;
+  if (!rest.length) { const n = document.createElement("div"); n.className = "qempty"; n.textContent = nx ? "No one else waiting" : ""; wg.append(n); }
+  shown.forEach((t, i) => { const el = document.createElement("div"); el.className = "qt" + (highlight.has(t.id) ? " new" : ""); const c = document.createElement("div"); c.className = "c"; c.textContent = t.code; const w = document.createElement("div"); w.className = "w"; w.textContent = waitFor(i + 1); el.append(c, w); wg.append(el); });
+  $("waitMore").textContent = rest.length > shown.length ? `+${rest.length - shown.length} more waiting` : "";
   $("waitCount").textContent = `${waiting.length} waiting · ${sorted.filter((t) => t.status === "done").length} seen`;
   $("tvNext").disabled = !waiting.length || calling;
 }
@@ -1260,8 +1287,8 @@ async function callNext() {
   calling = true; $("tvNext").disabled = true;
   broadcast(nx); // start the announcement inside the click itself
   try {
-    for (const t of s.filter((t) => t.status === "called")) await store.update(t.id, { status: "done" });
-    await store.update(nx.id, { status: "called", calledAt: Date.now() });
+    const pairs = [...s.filter((t) => t.status === "called").map((t) => [t.id, { status: "done" }]), [nx.id, { status: "called", calledAt: Date.now() }]];
+    if (store.updateMany) await store.updateMany(pairs); else for (const [id, p] of pairs) await store.update(id, p);
   } catch (e) { toast("Couldn't update the queue. Try again."); }
   calling = false; renderScreen(lastList);
 }
@@ -1275,21 +1302,22 @@ $("tvDemo").addEventListener("click", async (e) => {
     const day = todayKey(), mine = inDept(await store.list(day), d), have = new Set(mine.map((t) => t.name));
     const posBySlot = {};
     for (const t of mine) posBySlot[t.slot] = Math.max(posBySlot[t.slot] || 0, t.pos || 0);
-    let k = 0;
+    let k = 0; const batch = [];
     for (const [j, si] of DEMO_SLOTS.entries()) {
-      const full = NAMES[(d * 5 + j) % NAMES.length], name = `${full.split(" ")[0]} ${full.split(" ")[1][0]}.`; if (have.has(name)) continue;
+      const full = NAMES[(d * 7 + j) % NAMES.length], name = `${full.split(" ")[0]} ${full.split(" ")[1][0]}.`; if (have.has(name)) continue;
       const slot = SLOTS[si][0], pos = (posBySlot[slot] = (posBySlot[slot] || 0) + 1);
       const code = `${si + 1}${String(pos).padStart(2, "0")}`;
-      await store.add(`${day}-d${d + 1}-${code}`, { code, pos, slot, kind: "demo", deptIdx: d, name, day, createdAt: Date.now() + k++, status: "waiting", by: "demo" });
+      batch.push([`${day}-d${d + 1}-${code}`, { code, pos, slot, kind: "demo", deptIdx: d, name, day, createdAt: Date.now() + k++, status: "waiting", by: "demo" }]);
     }
-  } catch { toast("Couldn't add demo patients."); }
-  b.disabled = false; b.textContent = "Add demo patients";
+    if (store.addMany) await store.addMany(batch); else for (const [id, doc] of batch) await store.add(id, doc);
+  } catch { toast("Couldn't fill the queue."); }
+  b.disabled = false; b.textContent = "Fill queue";
 });
 $("tvReset").addEventListener("click", async (e) => {
   const b = e.currentTarget, d = curDept;
   if (Date.now() - resetArmed > 4000) { resetArmed = Date.now(); b.textContent = "Tap again to clear"; setTimeout(() => { if (Date.now() - resetArmed >= 4000) b.textContent = "Clear day"; }, 4100); return; }
   resetArmed = 0; b.textContent = "Clearing…";
-  try { for (const t of inDept(await store.list(todayKey()), d)) await store.remove(t.id); } catch { toast("Couldn't clear the queue."); }
+  try { const ids = inDept(await store.list(todayKey()), d).map((t) => t.id); if (store.removeMany) await store.removeMany(ids); else for (const id of ids) await store.remove(id); } catch { toast("Couldn't clear the queue."); }
   b.textContent = "Clear day"; lastNowId = null;
 });
 const tick = () => {
@@ -1297,7 +1325,11 @@ const tick = () => {
   $("tvClock").textContent = d.toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" });
   $("tvDate").textContent = d.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long" });
 };
-tick(); setInterval(tick, 15000);
+tick(); setInterval(() => { tick(); if (curDept >= 0) renderScreen(lastList); }, 15000);
+/* staff controls stay hidden on the display: press S (or triple-click the clock) to show them; N calls the next token */
+const toggleStaff = () => { $("staff").hidden = !$("staff").hidden; };
+addEventListener("keydown", (e) => { if (curDept >= 0 && !$("screenView").hidden && (e.key === "s" || e.key === "S") && !e.repeat && !e.metaKey && !e.ctrlKey) toggleStaff(); });
+document.querySelector(".tvclock").addEventListener("click", (e) => { if (e.detail === 3) toggleStaff(); });
 
 /* ---------------- views: #screen = department picker, #screen-N = that department's display, anything else the phone ---------------- */
 document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => { location.hash = b.dataset.go; }));
