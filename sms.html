@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ABHA Seva"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f9f9f9">
+<meta name="theme-color" content="#F3F3F5">
 <link rel="apple-touch-icon" href="/icons/icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png"><link rel="icon" type="image/svg+xml" href="/icons/logo.svg">
 <link rel="manifest" href="/manifest.webmanifest">
 <style>html,body{margin:0}</style></head><body><title>ABHA Seva</title>
@@ -21,67 +21,87 @@
 [hidden]{display:none!important}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f);margin:0;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-/* ---------- Messages (iOS) look for the SMS conversation ---------- */
-.stage{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px;background:#F2F2F7}
-.phone{--ios:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","Inter",system-ui,sans-serif;--green:#007AFF;--gray:#E9E9EB;--sys:#007AFF;--label2:#8E8E93;
-  width:min(390px,100%);height:min(844px,calc(100svh - 70px));background:#fff;border-radius:54px;box-shadow:0 0 0 11px #1C1C1E,0 0 0 13px #3A3A3C,0 30px 70px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden;position:relative;font-family:var(--ios);color:#000;-webkit-font-smoothing:antialiased}
-.status{display:flex;justify-content:space-between;align-items:center;padding:16px 30px 0 34px;height:50px;font-size:16px;font-weight:600;letter-spacing:-.01em}
+/* ---------- Samsung Messages (One UI) look ---------- */
+.stage{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px;background:#E9EBEE}
+.phone{--sam:"Roboto","SamsungOne","Inter",system-ui,sans-serif;--bg:#F3F3F5;--blue:#3E91FF;--sent:#CFE4FF;--recv:#FFFFFF;--ink:#1D1D1F;--sub:#8A8A8E;
+  width:min(392px,100%);height:min(840px,calc(100svh - 70px));background:var(--bg);border-radius:40px;box-shadow:0 0 0 9px #111,0 0 0 11px #2C2C2E,0 30px 70px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden;position:relative;font-family:var(--sam);color:var(--ink);-webkit-font-smoothing:antialiased}
+.status{display:flex;justify-content:space-between;align-items:center;padding:12px 22px 4px;height:36px;font-size:13px;font-weight:500;color:#222;position:relative}
+.status::before{content:"";position:absolute;left:50%;top:10px;width:12px;height:12px;border-radius:50%;background:#111;transform:translateX(-50%)}
 .status svg{height:12px}
-.head{position:relative;display:flex;flex-direction:column;align-items:center;padding:4px 12px 8px;background:rgba(249,249,249,.94);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid rgba(60,60,67,.29);z-index:2}
-.head .back{position:absolute;left:6px;top:14px;border:0;background:none;color:var(--sys);padding:6px;cursor:pointer;display:flex;align-items:center}
-.head .back svg{width:13px;height:22px}
-.head .vid{position:absolute;right:14px;top:18px;color:var(--sys);display:flex}
-.av{width:52px;height:52px;border-radius:50%;overflow:hidden;flex:none;display:block}
-.av img{width:100%;height:100%;display:block}
-.who{display:flex;align-items:center;gap:2px;margin-top:4px;font-size:11px;color:#000}
-.who b{font-weight:400}
-.who svg{width:7px;height:11px;color:#C4C4C7}
-.chat{flex:1;overflow-y:auto;padding:10px 16px 8px;display:flex;flex-direction:column;gap:2px;scroll-behavior:smooth;background:#fff}
-.day{align-self:center;text-align:center;font-size:11px;line-height:1.35;color:var(--label2);margin:6px 0 10px;white-space:pre-line}
-.day b{font-weight:600}
-.msg{position:relative;max-width:75%;padding:7px 12px;border-radius:18px;font-size:17px;line-height:22px;letter-spacing:-.4px;white-space:pre-wrap;overflow-wrap:anywhere;animation:pop .18s ease-out}
-.msg.gap{margin-top:8px}
-.msg.bot{align-self:flex-start;background:var(--gray);color:#000}
-.msg.me{align-self:flex-end;background:var(--green);color:#fff}
-.msg.tail.me{margin-right:2px}.msg.tail.bot{margin-left:2px}
-.msg.tail::before,.msg.tail::after{content:"";position:absolute;bottom:0;height:20px}
-.msg.me.tail::before{right:-7px;width:20px;background:var(--green);border-bottom-left-radius:16px 14px}
-.msg.me.tail::after{right:-26px;width:26px;background:#fff;border-bottom-left-radius:10px}
-.msg.bot.tail::before{left:-7px;width:20px;background:var(--gray);border-bottom-right-radius:16px 14px}
-.msg.bot.tail::after{left:-26px;width:26px;background:#fff;border-bottom-right-radius:10px}
-.delivered{align-self:flex-end;font-size:11px;font-weight:600;color:var(--label2);margin:2px 4px 4px}
-.typing{position:relative;align-self:flex-start;background:var(--gray);border-radius:18px;padding:12px 14px;display:flex;gap:4px;margin:8px 0 0 2px}
-.typing i{width:8px;height:8px;border-radius:50%;background:#8E8E93;animation:blink 1.2s infinite}
+.view{flex:1;min-height:0;display:flex;flex-direction:column}
+/* conversation list */
+.lhead{display:flex;align-items:center;padding:14px 12px 10px 24px;gap:6px}
+.lhead h1{margin:0;flex:1;font-size:22px;font-weight:500;letter-spacing:-.01em}
+.ib{border:0;background:none;color:#333;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;padding:0;cursor:pointer}
+.ib svg{width:22px;height:22px}
+.lcard{flex:1;min-height:0;overflow-y:auto;background:#fff;border-radius:26px;margin:0 8px;padding:6px 0}
+.conv{display:flex;align-items:center;gap:14px;padding:14px 18px;cursor:pointer;border:0;background:none;width:100%;text-align:start;font:inherit;color:inherit;position:relative}
+.conv+.conv::before{content:"";position:absolute;top:0;left:80px;right:18px;border-top:1px solid #ECECEE}
+.conv:active{background:#F2F2F4}
+.cav{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:19px;font-weight:500;overflow:hidden}
+.cav img{width:100%;height:100%;display:block}
+.cbody{flex:1;min-width:0}
+.ctop{display:flex;align-items:baseline;gap:8px}
+.cname{flex:1;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cdate{font-size:12px;color:var(--sub);flex:none}
+.cprev{display:flex;align-items:flex-start;gap:8px;margin-top:3px}
+.cprev span{flex:1;font-size:14px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.badge{font-style:normal;flex:none;min-width:20px;height:20px;border-radius:10px;background:var(--blue);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 6px;margin-top:2px}
+.unread .cname{font-weight:600}.unread .cprev span{color:#3A3A3C}
+.fab{position:absolute;right:22px;bottom:78px;width:58px;height:58px;border-radius:50%;border:0;background:var(--blue);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(62,145,255,.4)}
+.fab svg{width:24px;height:24px}
+.tabs{display:flex;justify-content:space-around;padding:12px 0 calc(14px + env(safe-area-inset-bottom,0px));font-size:15px;color:#666}
+.tabs span{position:relative;padding-bottom:4px}
+.tabs .on{color:var(--blue);border-bottom:2px dotted var(--blue)}
+.tabs .on i{position:absolute;right:-18px;top:-8px;font-style:normal;font-size:11px;min-width:17px;height:17px;border-radius:9px;background:var(--blue);color:#fff;display:grid;place-items:center}
+/* conversation */
+.chead{display:flex;align-items:center;gap:4px;padding:8px 6px 8px 4px;background:var(--bg)}
+.chead .ttl{flex:1;min-width:0;padding-left:4px}
+.chead .ttl b{display:block;font-size:19px;font-weight:500}
+.chead .ttl small{display:block;font-size:12px;color:var(--sub)}
+.chat{flex:1;overflow-y:auto;padding:6px 12px 8px;display:flex;flex-direction:column;gap:3px;scroll-behavior:smooth;background:var(--bg)}
+.day{align-self:center;font-size:12px;color:var(--sub);margin:10px 0 12px;display:flex;align-items:center;gap:6px}
+.row{display:flex;align-items:flex-end;gap:6px;max-width:100%}
+.row.bot{align-self:flex-start;padding-left:44px;position:relative}
+.row.me{align-self:flex-end;flex-direction:row-reverse}
+.row.first{margin-top:8px}
+.row .rav{position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;overflow:hidden}
+.row .rav img{width:100%;height:100%;display:block}
+.row .rname{position:absolute;left:44px;top:-1px;font-size:12px;color:var(--sub)}
+.row.bot.first{padding-top:18px}
+.msg{max-width:min(270px,72vw);padding:9px 13px;border-radius:20px;font-size:15.5px;line-height:1.38;white-space:pre-wrap;overflow-wrap:anywhere;animation:pop .18s ease-out}
+.row.bot .msg{background:var(--recv);color:var(--ink)}
+.row.me .msg{background:var(--sent);color:var(--ink)}
+.row .tm{font-size:11px;color:var(--sub);flex:none;padding-bottom:2px;white-space:nowrap}
+.typing{align-self:flex-start;margin:6px 0 0 44px;background:#fff;border-radius:20px;padding:12px 14px;display:flex;gap:4px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#A0A0A5;animation:blink 1.2s infinite}
 .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
 @keyframes blink{0%,80%,100%{opacity:.35}40%{opacity:1}}
-@keyframes pop{from{transform:translateY(6px) scale(.98);opacity:0}to{transform:none;opacity:1}}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 14px 2px;scrollbar-width:none;background:#fff}
+@keyframes pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 12px 2px;scrollbar-width:none;background:var(--bg)}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;font:inherit;font-family:var(--ios);font-size:15px;border:.5px solid #C6C6C8;background:#fff;color:#000;border-radius:999px;padding:7px 13px;cursor:pointer;white-space:nowrap;letter-spacing:-.2px}
-.chip b{color:var(--sys);font-weight:600;margin-right:5px}
-.compose{display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));background:#fff}
-.plus{width:34px;height:34px;border-radius:50%;border:0;background:#E9E9EB;color:#7C7C80;display:grid;place-items:center;flex:none;padding:0}
-.plus svg{width:16px;height:16px}
-.field{flex:1;min-width:0;display:flex;align-items:center;border:1px solid #C7C7CC;border-radius:18px;min-height:36px;padding:0 4px 0 13px}
-.field input{flex:1;min-width:0;font-family:var(--ios);font-size:17px;letter-spacing:-.4px;border:0;background:none;padding:6px 0;color:#000;outline:none}
-.field input::placeholder{color:#C4C4C6}
-.field .mic{color:#8E8E93;display:flex;padding:0 6px}
-.send{width:28px;height:28px;border-radius:50%;border:0;background:var(--green);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;padding:0;margin:3px 0}
-.send svg{width:16px;height:16px}
-.compose .send:disabled{display:none}
-.compose:has(.send:not(:disabled)) .mic{display:none}
-.phone .compose{padding-bottom:30px}
-.homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#000;opacity:.9;pointer-events:none}
+.chip{flex:none;font:inherit;font-family:var(--sam);font-size:14px;border:0;background:#fff;color:var(--ink);border-radius:999px;padding:8px 14px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.chip b{color:var(--blue);font-weight:600;margin-right:5px}
+.compose{display:flex;align-items:center;gap:6px;padding:8px 8px 12px;background:var(--bg)}
+.compose .ib{color:#555}
+.field{flex:1;min-width:0;display:flex;align-items:center;background:#fff;border-radius:24px;min-height:46px;padding:0 6px 0 16px}
+.field input{flex:1;min-width:0;font-family:var(--sam);font-size:16px;border:0;background:none;padding:10px 0;color:var(--ink);outline:none}
+.field input::placeholder{color:#A0A0A5}
+.send{flex:none;border:0;background:none;color:var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 8px;cursor:pointer;gap:0}
+.send svg{width:22px;height:22px}
+.send small{font-size:9px;font-weight:700;letter-spacing:.02em;margin-top:-1px}
+.send:disabled{color:#B8B8BC;cursor:default}
+.navbar{display:flex;justify-content:space-around;align-items:center;height:42px;background:var(--bg);color:#555}
+.navbar svg{width:18px;height:18px}
 .below{font-size:13px;color:#6E6E73}
-.below a{color:var(--blue);text-decoration:none;font-weight:600}
-button:focus-visible,.chip:focus-visible{outline:3px solid #007AFF;outline-offset:2px}
+.below a{color:#3E91FF;text-decoration:none;font-weight:600}
+button:focus-visible,.chip:focus-visible{outline:3px solid #3E91FF;outline-offset:2px}
 @media (max-width:520px),(display-mode:standalone){
-  .stage{padding:0;background:#fff;gap:0}
+  .stage{padding:0;background:var(--bg,#F3F3F5);gap:0}
   .phone{width:100%;height:100svh;border-radius:0;box-shadow:none}
-  .status,.homebar,.below{display:none}
-  .phone .compose{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
-  .head{padding-top:calc(6px + env(safe-area-inset-top,0px))}
-  .head .back{top:calc(16px + env(safe-area-inset-top,0px))}.head .vid{top:calc(20px + env(safe-area-inset-top,0px))}
+  .status,.navbar,.below{display:none}
+  .view{padding-top:env(safe-area-inset-top,0px)}
+  .compose{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 }
 /* token screen: one hospital, today, every token visible at once, grouped by time slot */
 body.tvmode{background:#fff;overflow:hidden}
@@ -113,6 +133,11 @@ body.pickmode{background:#fff}
 .qroom:empty{display:none}
 .qwait{font-size:clamp(16px,1.4vw,22px);color:#C9D6EA}
 .qnext.empty .qcode{color:#5C77A6}
+.qnext.calling{background:#1F8A4C}
+.qnext.calling .qlbl,.qnext.calling .qwait{color:#D6F2E0}.qnext.calling .qlbl small{color:#B5E3C6}
+.qnext.calling .qcode{animation:beat2 1.2s ease-in-out 3}
+@keyframes beat2{50%{transform:scale(1.05)}}
+.qt.nxt{background:var(--navy);border-color:var(--navy)}.qt.nxt .c{color:#fff}.qt.nxt .w{color:#C9D6EA}
 .qlbl{font-size:15px;font-weight:800;letter-spacing:.14em;color:var(--muted)}
 .qlbl small{font-size:13px;font-weight:600;letter-spacing:0;margin-left:6px}
 .qrest{display:flex;flex-direction:column;gap:12px;min-height:0;border:1px solid var(--line);border-radius:28px;padding:20px 22px;background:#FAFBFD}
@@ -204,25 +229,39 @@ body.pickmode{background:#fff}
 
 <section id="phoneView">
 <div class="stage">
-  <div class="phone" role="application" aria-label="Messages: ABHA Seva">
-    <div class="status" aria-hidden="true"><span>9:41</span><svg viewBox="0 0 74 12"><g fill="#000"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><path d="M30 3.2a10 10 0 0 1 13 0l-1.4 1.5a8 8 0 0 0-10.2 0zM32.6 6a6 6 0 0 1 7.8 0L39 7.5a4 4 0 0 0-5 0zM36.5 11l-1.9-2a2.6 2.6 0 0 1 3.8 0z"/><rect x="50" y="1" width="21" height="10" rx="3" fill="none" stroke="#000" opacity=".4"/><rect x="52" y="3" width="15" height="6" rx="1.5"/><rect x="72" y="4.5" width="1.5" height="3" rx=".7" opacity=".4"/></g></svg></div>
-    <div class="head">
-      <button class="back" id="reset" type="button" aria-label="Back"><svg viewBox="0 0 13 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2 2 11l9 9"/></svg></button>
-      <span class="av"><img alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM0QThGRTMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxRTNBNkUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0idXJsKCNnKSIvPgogIDxwYXRoIGQ9Ik0yNTYgMTA0Yy05MiAwLTE2NiA2MC0xNjYgMTM2IDAgNDMgMjQgODEgNjEgMTA2LTMgMjQtMTQgNDctMzMgNjYgMzgtMyA3Mi0xNyA5Ny0zOCAxMyAyIDI3IDMgNDEgMyA5MiAwIDE2Ni02MSAxNjYtMTM3UzM0OCAxMDQgMjU2IDEwNHoiIGZpbGw9IiNmZmYiLz4KICA8cGF0aCBkPSJNMjMyIDE2OGg0OHY0OGg0OHY0OGgtNDh2NDhoLTQ4di00OGgtNDh2LTQ4aDQ4eiIgZmlsbD0iI0U1NDQ2RCIvPgo8L3N2Zz4K"></span>
-      <div class="who"><b>ABHA Seva</b><svg viewBox="0 0 7 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m1.5 1.5 4 4-4 4"/></svg></div>
-      <span class="vid" aria-hidden="true"><svg width="26" height="18" viewBox="0 0 26 18" fill="currentColor"><rect x="0" y="1" width="18" height="16" rx="4"/><path d="m19 7 6-4v12l-6-4z"/></svg></span>
-    </div>
-    <div class="chat" id="chat" aria-live="polite"><div class="day"></div></div>
-    <div class="chips" id="chips" role="group" aria-label="Suggested replies"></div>
-    <form class="compose" id="form" autocomplete="off">
-      <button class="plus" type="button" aria-label="Apps" tabindex="-1"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 2v12M2 8h12"/></svg></button>
-      <div class="field">
-        <input id="input" type="text" inputmode="text" placeholder="iMessage" aria-label="iMessage" maxlength="160" enterkeyhint="send">
-        <span class="mic" aria-hidden="true"><svg width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="1" width="6" height="11" rx="3"/><path d="M1 9a6 6 0 0 0 12 0M7 15v4"/></svg></span>
-        <button class="send" id="send" type="submit" aria-label="Send" disabled><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></button>
+  <div class="phone" role="application" aria-label="Messages">
+    <div class="status" aria-hidden="true"><span id="sbTime">9:41</span><svg viewBox="0 0 60 12"><g fill="#222"><path d="M2 4.5a9 9 0 0 1 12 0l-1.3 1.4a7 7 0 0 0-9.4 0zM4.4 7a5.5 5.5 0 0 1 7.2 0l-1.3 1.4a3.6 3.6 0 0 0-4.6 0zM8 11.5 6.3 9.7a2.4 2.4 0 0 1 3.4 0z"/><path d="M20 11h2V7h-2zm4 0h2V5h-2zm4 0h2V3h-2zm4 0h2V1h-2z"/><rect x="40" y="2" width="16" height="9" rx="2" fill="none" stroke="#222"/><rect x="42" y="4" width="10" height="5" rx="1"/><rect x="57" y="4.5" width="1.5" height="4" rx=".6"/></g></svg></div>
+
+    <div class="view" id="listView">
+      <div class="lhead"><h1>Messages</h1><span class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><span class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></svg></span></div>
+      <div class="lcard" id="convList">
+        <button class="conv unread" id="abhaConv" type="button">
+          <span class="cav"><img alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM0QThGRTMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxRTNBNkUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0idXJsKCNnKSIvPgogIDxwYXRoIGQ9Ik0yNTYgMTA0Yy05MiAwLTE2NiA2MC0xNjYgMTM2IDAgNDMgMjQgODEgNjEgMTA2LTMgMjQtMTQgNDctMzMgNjYgMzgtMyA3Mi0xNyA5Ny0zOCAxMyAyIDI3IDMgNDEgMyA5MiAwIDE2Ni02MSAxNjYtMTM3UzM0OCAxMDQgMjU2IDEwNHoiIGZpbGw9IiNmZmYiLz4KICA8cGF0aCBkPSJNMjMyIDE2OGg0OHY0OGg0OHY0OGgtNDh2NDhoLTQ4di00OGgtNDh2LTQ4aDQ4eiIgZmlsbD0iI0U1NDQ2RCIvPgo8L3N2Zz4K"></span>
+          <span class="cbody"><span class="ctop"><span class="cname">ABHA Seva</span><span class="cdate" id="abhaDate"></span></span><span class="cprev"><span id="abhaPrev"></span><i class="badge" id="abhaBadge">1</i></span></span>
+        </button>
       </div>
-    </form>
-    <div class="homebar"></div>
+      <span class="fab" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01" stroke-width="3"/></svg></span>
+      <div class="tabs" aria-hidden="true"><span class="on">Conversations<i id="tabBadge">1</i></span><span>Contacts</span></div>
+    </div>
+
+    <div class="view" id="convView" hidden>
+      <div class="chead">
+        <button class="ib" id="reset" type="button" aria-label="Back"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="ttl"><b>ABHA Seva</b><small>+91 90040 14477</small></div>
+        <span class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>
+        <span class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></svg></span>
+      </div>
+      <div class="chat" id="chat" aria-live="polite"><div class="day"></div></div>
+      <div class="chips" id="chips" role="group" aria-label="Suggested replies"></div>
+      <form class="compose" id="form" autocomplete="off">
+        <span class="ib" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>
+        <div class="field">
+          <input id="input" type="text" inputmode="text" placeholder="Enter message" aria-label="Enter message" maxlength="160" enterkeyhint="send">
+          <button class="send" id="send" type="submit" aria-label="Send" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6l-.1 6.5L15 12l-11.7 1.9z"/></svg><small>SMS</small></button>
+        </div>
+      </form>
+    </div>
+    <div class="navbar" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v12M8 3v12M13 3v12"/></svg><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="12" height="12" rx="3"/></svg><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 3 5 9l6 6"/></svg></div>
   </div>
   <p class="below"><a href="#screen">Token screens</a></p>
 </div>
@@ -237,7 +276,7 @@ body.pickmode{background:#fff}
     <div class="nowline" id="nowLine"><i></i><span id="nowTxt">Queue opens soon</span></div>
     <div class="q">
       <section class="qnext" id="nextRow" aria-live="assertive" aria-label="Next token">
-        <div class="qlbl">NEXT <small>पुढील · अगला</small></div>
+        <div class="qlbl" id="bigLbl">NEXT <small>पुढील · अगला</small></div>
         <div class="qcode" id="nextCode">—</div>
         <div class="qroom" id="nextRoom"></div>
         <div class="qwait" id="nextWait"></div>
@@ -920,32 +959,44 @@ const chat = document.getElementById("chat"), chipsEl = document.getElementById(
 const input = document.getElementById("input"), sendBtn = document.getElementById("send");
 const T0 = new Date();
 const startTime = () => { const t = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).format(T0).replace(":", ""); return toNative(st.li, fmtTime(st.li, t)); };
-let lastWho = null, deliveredEl = null;
 let busy = false, mB = null, clock = new Date(); clock.setHours(10, 12, 0, 0);
 const hhmm = () => { clock = new Date(clock.getTime() + 20000 + Math.random() * 40000); const h = clock.getHours(), m = String(clock.getMinutes()).padStart(2, "0"); return toNative(st.li, fmtTime(st.li, String(h).padStart(2, "0") + m)); };
 const Wd = (s) => (st.li ? (WORDS[s]?.[st.li - 1] ?? s) : s);
 const SMSW = ["SMS", "SMS", "SMS", "SMS", "SMS"];
+const nowTime = () => { const t = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()).replace(":", ""); return toNative(st.li, fmtTime(st.li, t)); };
 function chrome() {
-  document.querySelectorAll(".day").forEach((d) => { d.innerHTML = ""; const b = document.createElement("b"); b.textContent = "iMessage"; d.append(b, "\n" + Wd("Today") + " " + startTime()); });
+  const loc = LANGS[st.li][0] + "-IN";
+  let dayTxt; try { dayTxt = new Intl.DateTimeFormat(loc, { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date()); } catch { dayTxt = Wd("Today"); }
+  document.querySelectorAll(".day").forEach((d) => { d.textContent = toNative(st.li, dayTxt); });
   document.documentElement.lang = LANGS[st.li][0];
 }
 const parts = (s) => { const n = [...s].length; return /[^\n\r -~]/.test(s) ? (n <= 70 ? 1 : Math.ceil(n / 67)) : (n <= 160 ? 1 : Math.ceil(n / 153)); };
 let st = { key: null, li: 0 };
 const LANG_CHIPS = [["L1", "English"], ["L2", "मराठी"], ["L3", "हिंदी"], ["L4", "اردو"], ["L5", "ગુજરાતી"]];
 
+const LOGO_SRC = document.querySelector("#abhaConv img").src;
+let unread = 1;
+function setPreview(text) {
+  document.getElementById("abhaPrev").textContent = text.replace(/\s*\n\s*/g, " ");
+  document.getElementById("abhaDate").textContent = nowTime();
+}
+function setUnread(n) { unread = n; for (const id of ["abhaBadge", "tabBadge"]) { const e = document.getElementById(id); e.textContent = n; e.hidden = !n; } document.getElementById("abhaConv").classList.toggle("unread", !!n); }
 function bubble(text, who) {
-  if (who === "me" && deliveredEl) { deliveredEl.remove(); deliveredEl = null; }
-  const prev = chat.lastElementChild;
-  if (lastWho === who && prev?.classList.contains("msg")) prev.classList.remove("tail");
-  const m = document.createElement("div"); m.className = `msg ${who} tail${lastWho && lastWho !== who ? " gap" : ""}`;
+  const prev = chat.lastElementChild, same = prev?.classList.contains("row") && prev.classList.contains(who);
+  if (same) prev.querySelector(".tm")?.remove();
+  const row = document.createElement("div"); row.className = `row ${who}${same ? "" : " first"}`;
+  if (who === "bot" && !same) { const av = document.createElement("span"); av.className = "rav"; const im = document.createElement("img"); im.alt = ""; im.src = LOGO_SRC; av.append(im); const nm = document.createElement("span"); nm.className = "rname"; nm.textContent = "ABHA Seva"; row.append(av, nm); }
+  const m = document.createElement("div"); m.className = "msg";
   const rtl = /[\u0600-\u06FF]/.test(text); m.dir = rtl ? "rtl" : "ltr";
   for (const line of text.split("\n")) {
     const d = document.createElement("div"), mm = line.match(/^(\s*)([0-9۰-۹]{1,2}|B[0-9۰-۹][A-I]?|S[0-9۰-۹]{1,2}|L)(\s.*)$/);
     if (mm && rtl) { const c = document.createElement("bdi"); c.textContent = mm[2]; d.append(mm[1], c, mm[3]); } else d.textContent = line || "\u00a0";
     m.appendChild(d);
   }
-  chat.appendChild(m); lastWho = who;
-  if (who === "me") { deliveredEl = document.createElement("div"); deliveredEl.className = "delivered"; deliveredEl.textContent = Wd("Delivered"); chat.appendChild(deliveredEl); }
+  const tm = document.createElement("span"); tm.className = "tm"; tm.textContent = nowTime();
+  row.append(m, tm); chat.appendChild(row);
+  setPreview(text);
+  if (who === "bot" && document.getElementById("convView").hidden) setUnread(unread + 1);
   chat.scrollTop = chat.scrollHeight;
 }
 function chipsFor(reply) {
@@ -1004,10 +1055,23 @@ async function send(text) {
 }
 document.getElementById("form").addEventListener("submit", (e) => { e.preventDefault(); send(input.value); });
 input.addEventListener("input", () => { sendBtn.disabled = !input.value.trim(); });
-document.getElementById("reset").addEventListener("click", () => {
-  st = { key: null, li: 0 }; chat.innerHTML = '<div class="day"></div>'; lastWho = null; deliveredEl = null; chrome(); renderChips(chipsFor(null)); input.value = ""; sendBtn.disabled = true;
+const showConv = (open) => { document.getElementById("listView").hidden = open; document.getElementById("convView").hidden = !open; if (open) { setUnread(0); chat.scrollTop = chat.scrollHeight; } };
+document.getElementById("abhaConv").addEventListener("click", () => showConv(true));
+document.getElementById("reset").addEventListener("click", () => showConv(false));
+addEventListener("popstate", () => {});
+// a few ordinary threads under ABHA Seva so the inbox looks lived-in
+const OTHER = [["Aai", "Jevlas ka? Phone kar.", "#F4A13A", "A"], ["Ravi Kale", "Reached the site, cement is here", "#4BA3E8", "R"], ["Sunita", "Ok 👍", "#5BBE6B", "S"], ["+91 98220 41877", "Missed call", "#9B6BE0", ""], ["Mahesh Mestri", "Kal 8 vajta ye", "#E96A6A", "M"]];
+const DATES = ["Yesterday", "Yesterday", "Sun", "28 Nov", "24 Nov"];
+OTHER.forEach(([n, p, c, i], k) => {
+  const el = document.createElement("div"); el.className = "conv";
+  const av = document.createElement("span"); av.className = "cav"; av.style.background = c; av.textContent = i;
+  if (!i) av.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="9" r="4"/><path d="M4 20a8 8 0 0 1 16 0z"/></svg>';
+  const body = document.createElement("span"); body.className = "cbody";
+  const top = document.createElement("span"); top.className = "ctop"; const nm = document.createElement("span"); nm.className = "cname"; nm.textContent = n; const dt = document.createElement("span"); dt.className = "cdate"; dt.textContent = DATES[k]; top.append(nm, dt);
+  const pv = document.createElement("span"); pv.className = "cprev"; const t = document.createElement("span"); t.textContent = p; pv.append(t);
+  body.append(top, pv); el.append(av, body); document.getElementById("convList").append(el);
 });
-chrome(); renderChips(chipsFor(null));
+chrome(); bubble(clean(UI.intro[0] + "\n" + UI.langList[0]), "bot"); setUnread(1); renderChips(chipsFor(null));
 
 /* ---------------- shared token queue: artifact db (syncs phone + laptop), else this browser only ---------------- */
 const todayKey = () => ymd(istNow());
@@ -1124,7 +1188,7 @@ const NAMES = ["Asha Pawar", "Ravi Shinde", "Sunita More", "Imran Shaikh", "Prak
   "Snehal Karande", "Arif Mulla", "Ujwala Ghule", "Rohit Bhise", "Anjali Phadke", "Kiran Lokhande", "Nasreen Inamdar", "Balu Sonawane", "Priya Nikam", "Tukaram Jagtap",
   "Shweta Dalvi", "Yusuf Pathan", "Mangal Kadam", "Sachin Raut", "Jyoti Waghmare", "Abhay Gore", "Rupali Sawant", "Iqbal Bagwan", "Sarika Pawar", "Hemant Ingle"];
 const DEMO_SLOTS = [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 6, 7, 8]; // imaginary patients per department, booked for today at these times
-let lastNextId = null, unsubScreen = null, known = null, lastList = [], lastNowId = null, soundOn = true, calling = false, resetArmed = 0, curDept = -1;
+let callTimer = null, lastNextId = null, unsubScreen = null, known = null, lastList = [], lastNowId = null, soundOn = true, calling = false, resetArmed = 0, curDept = -1;
 const highlight = new Set();
 const order = (a, b) => (a.slot < b.slot ? -1 : a.slot > b.slot ? 1 : (a.pos || 0) - (b.pos || 0));
 const inDept = (list, d = curDept) => list.filter((t) => t.deptIdx === d);
@@ -1251,21 +1315,25 @@ function renderScreen(all) {
   else nt.textContent = list.length ? "Consultations start soon · लवकरच सुरू" : "No tokens yet today";
   if (now && now.id !== lastNowId) { if (lastNowId !== null) { nl.classList.remove("flash"); void nl.offsetWidth; nl.classList.add("flash"); } lastNowId = now.id; }
   else if (lastNowId === null) lastNowId = now ? now.id : "";
-  // next: big
-  const nx = waiting[0], nr = $("nextRow");
-  nr.classList.toggle("empty", !nx);
-  $("nextCode").textContent = nx ? nx.code : "—";
-  $("nextRoom").textContent = nx ? `${ROOM.en(R)} · ${ROOM.mr(R)} · ${ROOM.hi(R)}` : "";
-  $("nextWait").textContent = nx ? `Please be ready · ${waitFor(0)}` : "No one waiting";
-  if (nx && nx.id !== lastNextId && lastNextId !== null) { nr.classList.remove("new"); void nr.offsetWidth; nr.classList.add("new"); }
-  lastNextId = nx ? nx.id : null;
-  // everyone after: many tiles with their own approx wait
+  // big panel: the token being called (for a minute after Call next), otherwise the next token
+  const CALL_MS = 60000, isCalling = now && Date.now() - now.calledAt < CALL_MS;
+  clearTimeout(callTimer); if (isCalling) callTimer = setTimeout(() => renderScreen(lastList), CALL_MS - (Date.now() - now.calledAt) + 50);
+  const nx = waiting[0], nr = $("nextRow"), big = isCalling ? now : nx;
+  nr.classList.toggle("empty", !big); nr.classList.toggle("calling", !!isCalling);
+  const lbl = $("bigLbl"); lbl.textContent = isCalling ? "NOW CALLING " : "NEXT "; const sm = document.createElement("small"); sm.textContent = isCalling ? "आता बोलावत आहे" : "पुढील · अगला"; lbl.append(sm);
+  $("nextCode").textContent = big ? big.code : "—";
+  $("nextRoom").textContent = big ? `${isCalling ? "→ " : ""}${ROOM.en(R)} · ${ROOM.mr(R)} · ${ROOM.hi(R)}` : "";
+  $("nextWait").textContent = isCalling ? "Please go in now · आत जा · अंदर जाइए" : nx ? `Please be ready · ${waitFor(0)}` : "No one waiting";
+  const bigKey = big ? big.id + (isCalling ? ":c" : "") : null;
+  if (bigKey && bigKey !== lastNextId && lastNextId !== null) { nr.classList.remove("new"); void nr.offsetWidth; nr.classList.add("new"); }
+  lastNextId = bigKey;
+  // tiles: while isCalling, the next token leads the list (highlighted); otherwise everyone after next
   const wg = $("waitGrid"); wg.innerHTML = "";
-  const rest = waiting.slice(1);
+  const rest = isCalling ? waiting : waiting.slice(1), off = isCalling ? 0 : 1;
   const colsN = Math.max(1, Math.floor(((wg.clientWidth || 800) + 12) / 162)), rowsN = Math.max(1, Math.floor(((wg.clientHeight || 400) + 12) / 112));
   const cap = colsN * rowsN, shown = rest.length > cap ? rest.slice(0, cap - 1) : rest;
-  if (!rest.length) { const n = document.createElement("div"); n.className = "qempty"; n.textContent = nx ? "No one else waiting" : ""; wg.append(n); }
-  shown.forEach((t, i) => { const el = document.createElement("div"); el.className = "qt" + (highlight.has(t.id) ? " new" : ""); const c = document.createElement("div"); c.className = "c"; c.textContent = t.code; const w = document.createElement("div"); w.className = "w"; w.textContent = waitFor(i + 1); el.append(c, w); wg.append(el); });
+  if (!rest.length) { const n = document.createElement("div"); n.className = "qempty"; n.textContent = nx || isCalling ? "No one else waiting" : ""; wg.append(n); }
+  shown.forEach((t, i) => { const isNext = isCalling && i === 0; const el = document.createElement("div"); el.className = "qt" + (isNext ? " nxt" : "") + (highlight.has(t.id) ? " new" : ""); const c = document.createElement("div"); c.className = "c"; c.textContent = t.code; const w = document.createElement("div"); w.className = "w"; w.textContent = (isNext ? "Next · " : "") + waitFor(i + off - (isCalling ? 0 : 0)); el.append(c, w); wg.append(el); });
   $("waitMore").textContent = rest.length > shown.length ? `+${rest.length - shown.length} more waiting` : "";
   $("waitCount").textContent = `${waiting.length} waiting · ${sorted.filter((t) => t.status === "done").length} seen`;
   $("tvNext").disabled = !waiting.length || calling;
