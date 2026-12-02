@@ -1,9 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ABHA Seva"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#F3F3F5">
-<link rel="apple-touch-icon" href="/icons/icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png"><link rel="icon" type="image/svg+xml" href="/icons/logo.svg">
+<meta name="apple-mobile-web-app-title" content="Messages"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="application-name" content="Messages"><meta name="theme-color" content="#F3F3F5">
+<link rel="apple-touch-icon" href="/icons/app-180.png"><link rel="icon" type="image/png" sizes="192x192" href="/icons/app-192.png"><link rel="icon" type="image/svg+xml" href="/icons/messages.svg">
 <link rel="manifest" href="/manifest.webmanifest">
 <style>html,body{margin:0}</style></head><body><title>ABHA Seva</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -118,6 +118,13 @@ body.pickmode{background:#fff}
 .tvact .primary{background:var(--blue);border-color:var(--blue);color:#fff;padding:7px 16px;box-shadow:0 8px 20px rgba(74,143,227,.3)}
 .tvact .primary:disabled{background:#C9D6EA;border-color:#C9D6EA;box-shadow:none;cursor:default}
 .tvact .danger{color:#E5446D}
+.tvact{align-items:center}
+.tvact .big{font-size:16px;padding:12px 22px;border-radius:12px}
+.tvact .ok{background:#1F8A4C;border-color:#1F8A4C;color:#fff}
+.tvact .ok:disabled,.tvact .primary:disabled{background:#E3E7EE;border-color:#E3E7EE;color:#98A2B3;box-shadow:none;cursor:default}
+.tvact button:disabled{opacity:1;cursor:default;color:#98A2B3}
+.tvact kbd{font:inherit;font-size:11px;opacity:.7;margin-left:6px;border:1px solid currentColor;border-radius:4px;padding:0 4px}
+.tvact .sep{width:1px;height:28px;background:var(--line);margin:0 6px}
 .nowline{display:flex;align-items:center;gap:10px;font-size:clamp(16px,1.5vw,22px);color:var(--muted);font-weight:500}
 .nowline i{width:10px;height:10px;border-radius:50%;background:#1F8A4C;box-shadow:0 0 0 4px rgba(31,138,76,.15);flex:none}
 .nowline b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
@@ -133,15 +140,25 @@ body.pickmode{background:#fff}
 .qroom:empty{display:none}
 .qwait{font-size:clamp(16px,1.4vw,22px);color:#C9D6EA}
 .qnext.empty .qcode{color:#5C77A6}
-.qnext.calling{background:#1F8A4C}
-.qnext.calling .qlbl,.qnext.calling .qwait{color:#D6F2E0}.qnext.calling .qlbl small{color:#B5E3C6}
+.qnext.calling{background:#F5B700;color:#2B2100}
+.qnext.calling .qlbl,.qnext.calling .qwait{color:#4A3A00}.qnext.calling .qlbl small{color:#6B5600}
+.qnext.calling .qroom{background:rgba(0,0,0,.08)}
+.qnext.calling.late{background:#E08A00}
+.cd{font-size:clamp(34px,3.6vw,60px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.01em}
+.cdbar{width:70%;height:8px;border-radius:4px;background:rgba(0,0,0,.12);overflow:hidden}.cdbar i{display:block;height:100%;background:#2B2100;border-radius:4px;transition:width .9s linear}
+.qt.cx{background:#F5F5F7;border-style:dashed}.qt.cx .c{color:#B0B5C3;text-decoration:line-through;text-decoration-thickness:3px}.qt.cx .w{color:#C0392B;font-weight:600}
+.missed{margin-left:auto;font-size:clamp(14px,1.2vw,18px);color:#9A5B00;background:#FFF4D6;border-radius:999px;padding:5px 14px}
+.missed:empty{display:none}
+.slotlbl{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em}
 .qnext.calling .qcode{animation:beat2 1.2s ease-in-out 3}
 @keyframes beat2{50%{transform:scale(1.05)}}
 .qt.nxt{background:var(--navy);border-color:var(--navy)}.qt.nxt .c{color:#fff}.qt.nxt .w{color:#C9D6EA}
 .qlbl{font-size:15px;font-weight:800;letter-spacing:.14em;color:var(--muted)}
 .qlbl small{font-size:13px;font-weight:600;letter-spacing:0;margin-left:6px}
 .qrest{display:flex;flex-direction:column;gap:12px;min-height:0;border:1px solid var(--line);border-radius:28px;padding:20px 22px;background:#FAFBFD}
-.qgrid{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:min-content;align-content:start;gap:12px}
+.qgrid{flex:1;min-height:0;overflow:hidden;display:flex;flex-wrap:wrap;align-content:flex-start;gap:14px 26px}
+.grp{display:flex;flex-direction:column;gap:6px}.grp .tiles{display:flex;flex-wrap:wrap;gap:10px}
+.qt{width:150px;box-sizing:border-box}
 .qt{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
 .qt .c{font-size:clamp(34px,3.3vw,52px);font-weight:700;color:var(--navy);line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .qt .w{font-size:14px;color:var(--muted);font-weight:500}
@@ -273,12 +290,13 @@ body.pickmode{background:#fff}
       <div><div class="tvbrand">Sassoon General Hospital, Pune</div><div class="tvdept"><b id="tvDeptEn"></b><span id="tvDeptLoc"></span><span class="rm" id="tvRoom"></span></div></div>
       <div class="tvclock"><b id="tvClock">--:--</b><span id="tvDate"></span></div>
     </header>
-    <div class="nowline" id="nowLine"><i></i><span id="nowTxt">Queue opens soon</span></div>
+    <div class="nowline" id="nowLine"><i></i><span id="nowTxt">Queue opens soon</span><span class="missed" id="missedTxt"></span></div>
     <div class="q">
       <section class="qnext" id="nextRow" aria-live="assertive" aria-label="Next token">
         <div class="qlbl" id="bigLbl">NEXT <small>पुढील · अगला</small></div>
         <div class="qcode" id="nextCode">—</div>
         <div class="qroom" id="nextRoom"></div>
+        <div class="cd" id="cdNum" hidden></div><div class="cdbar" id="cdBar" hidden><i></i></div>
         <div class="qwait" id="nextWait"></div>
       </section>
       <section class="qrest" aria-label="Coming up">
@@ -287,7 +305,7 @@ body.pickmode{background:#fff}
         <div class="qmore" id="waitMore"></div>
       </section>
     </div>
-    <footer class="tvfoot" id="staff" hidden><div class="tvact"><button type="button" data-go="#screen">All departments</button><button type="button" id="tvDemo">Fill queue</button><button type="button" id="tvReset" class="danger">Clear day</button><button type="button" id="tvMute">Sound on</button><button type="button" id="tvNext" class="primary" disabled>Call next ▸</button></div><span id="waitCount"></span><span class="live" id="tvMode"><i></i>Connecting…</span><a href="#">Messages</a></footer>
+    <footer class="tvfoot" id="staff" hidden><div class="tvact"><button type="button" id="tvArrived" class="ok big" disabled>✓ Arrived <kbd>A</kbd></button><button type="button" id="tvNext" class="primary big" disabled>Call next ▸ <kbd>N</kbd></button><button type="button" id="tvRecall" disabled>Call again <kbd>R</kbd></button><span class="sep"></span><button type="button" id="tvMute">Sound on</button><button type="button" data-go="#screen">All departments</button><button type="button" id="tvDemo">Fill queue</button><button type="button" id="tvReset" class="danger">Clear day</button></div><span id="waitCount"></span><span class="live" id="tvMode"><i></i>Connecting…</span><a href="#">Messages</a></footer>
   </div>
   <div class="toast" id="toast" role="status" hidden></div>
   <div class="bcast" id="bcast" role="status" hidden><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><div class="lines" id="bcastLines"></div><button type="button" class="stop" id="bcastStop" hidden>Stop</button></div>
@@ -1001,20 +1019,19 @@ function bubble(text, who) {
 }
 function chipsFor(reply) {
   const demo = [["0019", Wd("Santosh")], ["0027", Wd("Meena")], ["0035", Wd("Gangadhar")]].map(([c, n]) => [toNative(st.li, c), n]);
-  if (!reply) return [["ABHA", Wd("Start")], ...demo, ...LANG_CHIPS];
+  if (!reply) return [...demo, ["L", UI.mL[st.li] || UI.mL[0]]];
   if (/^Language: L1/.test(reply)) return LANG_CHIPS;
-  if (!st.key) return [...demo, ...LANG_CHIPS];
-  const out = [];
-  for (const line of reply.split("\n")) {
-    const D = "[0-9०-९۰-۹૦-૯]", m = line.match(new RegExp(`^(${D}|B${D}[A-I]?|S${D}{1,2}|L) (.+?)(:.*)?$`));
-    if (m) out.push([m[1], m[2]]);
-  }
+  if (!st.key) return [...demo, ["L", UI.mL[st.li] || UI.mL[0]]];
   const T = (k) => UI[k][st.li] || UI[k][0];
-  if (/\b6\b/.test(toAscii(reply.split("\n").slice(-2, -1)[0] || "")) && !out.some(([c]) => toAscii(c) === "6")) out.push([toNative(st.li, "6"), T("m6")]);
-  if (!out.length) out.push([toNative(st.li, "2"), T("m2")], [toNative(st.li, "5"), T("m5")]);
+  let out = [];
+  for (const line of reply.split("\n")) {
+    const D = "[0-9०-९۰-۹૦-૯]", m = line.match(new RegExp(`^(${D}|B${D}[A-I]?|S${D}{1,2}|L|X${D}) (.+?)(:.*)?$`));
+    if (m && m[1] !== "L") out.push([m[1], m[2].replace(/ · .*/, "")]);
+  }
+  if (!out.length) out.push([toNative(st.li, "1"), T("m1")], [toNative(st.li, "2"), T("m2")]);
+  out = out.slice(0, 4);
+  if ((activeMine.length || /(^|\n)X=/.test(reply)) && !out.some(([c]) => /^X/.test(c))) out.push(["X", CX[st.li].word]);
   if (!out.some(([c]) => toAscii(c) === "0")) out.push([toNative(st.li, "0"), T("foot").replace(/^[^=]*=/, "")]);
-  if (!out.some(([c]) => c === "L")) out.push(["L", T("mL")]);
-  out.push(["EXIT", Wd("Log out")]);
   return out;
 }
 function renderChips(list) {
@@ -1033,22 +1050,31 @@ async function send(text) {
   bubble(text, "me");
   const typing = document.createElement("div"); typing.className = "typing"; typing.innerHTML = "<i></i><i></i><i></i>";
   await new Promise((r) => setTimeout(r, 350)); chat.appendChild(typing); chat.scrollTop = chat.scrollHeight;
+  const u = toAscii(text).trim().toUpperCase();
+  const cx = st.key ? await cancelFlow(u, text) : null;
+  if (cx) {
+    await new Promise((r) => setTimeout(r, 650));
+    typing.remove(); bubble(cx, "bot");
+    renderChips(pendingCx ? [["YES", CX[st.li].yes], [toNative(st.li, "0"), CX[st.li].keep]] : chipsFor(cx));
+    busy = false; input.focus({ preventScroll: true }); return;
+  }
   const res = smsReply(text, st); st = res.st; chrome();
   let reply = res.text || clean(UI.intro[st.li] + "\n" + UI.langList[0]);
-  const u = toAscii(text).trim().toUpperCase();
   if (st.key && res.text) {
     try {
       const { T } = makeText(st.li);
       if (/^(1|TOKEN)$/.test(u)) {
         const { code, ahead } = await issueToken("walkin", { deptIdx: 0 });
         reply = reply.replace(/[AS]-[0-9०-९۰-۹૦-૯]{3}/, toNative(st.li, code));
-        const lines = reply.split("\n"); lines.splice(lines.length - 2, 0, toNative(st.li, T("inQueue", { n: ahead }))); reply = lines.join("\n");
+        const lines = reply.split("\n"); lines.splice(lines.length - 2, 0, toNative(st.li, T("inQueue", { n: ahead }))); lines.splice(lines.length - 1, 0, CX[st.li].line); reply = lines.join("\n");
       } else if ((mB = u.match(/^B([1-8])([A-I])$/))) {
         const { code, room } = await issueToken("appt", { slotIdx: "ABCDEFGHI".indexOf(mB[2]), deptIdx: +mB[1] - 1 });
-        const lines = reply.split("\n"); lines.splice(lines.length - 1, 0, toNative(st.li, `${T("tokenH", { c: code })} · ${T("room", { n: room })}`)); reply = lines.join("\n");
+        const lines = reply.split("\n"); lines.splice(lines.length - 1, 0, toNative(st.li, `${T("tokenH", { c: code })} · ${T("room", { n: room })}`), CX[st.li].line); reply = lines.join("\n");
       }
     } catch (e) { console.warn("queue write failed", e); }
   }
+  { const ls = reply.split("\n"), num = (l) => +(toAscii(l).match(/^([1-9]) /) || [])[1] || 0;
+    if (ls.filter(num).length >= 7) reply = ls.flatMap((l) => (num(l) === 4 || num(l) === 7 ? ["", l] : [l])).join("\n"); }
   await new Promise((r) => setTimeout(r, 650 + Math.min(900, reply.length * 2)));
   typing.remove(); bubble(reply, "bot"); renderChips(chipsFor(reply));
   busy = false; input.focus({ preventScroll: true });
@@ -1162,12 +1188,43 @@ async function issueToken(kind, { slotIdx, deptIdx }) {
 
 /* phone: when the screen calls one of this phone's tokens, the bot texts the patient */
 const myStatus = new Map();
+let activeMine = [], pendingCx = null;
+/* cancelling a token by SMS, in the patient's language */
+const CX = [
+  { word: "Cancel token", none: "You have no token booked for today.\n2=Book appointment 0=Menu", ask: "Cancel token {c} ({d}, {t})?\nReply YES to cancel.\n0=Keep it", pick: "Which token do you want to cancel?", done: "Token {c} is cancelled. Thank you for telling us, the next patient moves up.\n2=Book again 0=Menu", line: "X=Cancel this token", yes: "Yes, cancel", keep: "Keep it", come: "You have 3 minutes to reach the room.", missed: "We called token {c} but could not find you. Please show this SMS at the {k} desk." },
+  { word: "टोकन रद्द करा", none: "आज तुमचा कोणताही टोकन बुक केलेला नाही.\n2=अपॉइंटमेंट बुक करा 0=मेनू", ask: "टोकन {c} ({d}, {t}) रद्द करायचा?\nरद्द करण्यासाठी YES पाठवा.\n0=ठेवा", pick: "कोणता टोकन रद्द करायचा?", done: "टोकन {c} रद्द झाला. कळवल्याबद्दल धन्यवाद, पुढील रुग्णाचा नंबर पुढे सरकला.\n2=पुन्हा बुक करा 0=मेनू", line: "X=हा टोकन रद्द करा", yes: "हो, रद्द करा", keep: "ठेवा", come: "खोलीत पोहोचण्यासाठी तुमच्याकडे 3 मिनिटे आहेत.", missed: "आम्ही टोकन {c} पुकारला पण तुम्ही दिसला नाहीत. कृपया हा SMS {k} डेस्कवर दाखवा." },
+  { word: "टोकन रद्द करें", none: "आज आपका कोई टोकन बुक नहीं है.\n2=अपॉइंटमेंट बुक करें 0=मेनू", ask: "टोकन {c} ({d}, {t}) रद्द करें?\nरद्द करने के लिए YES भेजें.\n0=रखें", pick: "कौन सा टोकन रद्द करना है?", done: "टोकन {c} रद्द हो गया. बताने के लिए धन्यवाद, अगले मरीज़ का नंबर आगे बढ़ गया.\n2=फिर से बुक करें 0=मेनू", line: "X=यह टोकन रद्द करें", yes: "हाँ, रद्द करें", keep: "रखें", come: "कमरे तक पहुँचने के लिए आपके पास 3 मिनट हैं.", missed: "हमने टोकन {c} पुकारा पर आप नहीं मिले. कृपया यह SMS {k} डेस्क पर दिखाएँ." },
+  { word: "ٹوکن منسوخ کریں", none: "آج آپ کا کوئی ٹوکن بک نہیں ہے۔\n2=اپوائنٹمنٹ بک کریں 0=مینو", ask: "ٹوکن {c} ({d}، {t}) منسوخ کریں؟\nمنسوخ کرنے کے لیے YES بھیجیں۔\n0=رکھیں", pick: "کون سا ٹوکن منسوخ کرنا ہے؟", done: "ٹوکن {c} منسوخ ہو گیا۔ بتانے کا شکریہ، اگلے مریض کا نمبر آگے بڑھ گیا۔\n2=دوبارہ بک کریں 0=مینو", line: "X=یہ ٹوکن منسوخ کریں", yes: "ہاں، منسوخ کریں", keep: "رکھیں", come: "کمرے تک پہنچنے کے لیے آپ کے پاس 3 منٹ ہیں۔", missed: "ہم نے ٹوکن {c} پکارا مگر آپ نہیں ملے۔ براہ کرم یہ SMS {k} ڈیسک پر دکھائیں۔" },
+  { word: "ટોકન રદ કરો", none: "આજે તમારો કોઈ ટોકન બુક નથી.\n2=એપોઇન્ટમેન્ટ બુક કરો 0=મેનુ", ask: "ટોકન {c} ({d}, {t}) રદ કરવો છે?\nરદ કરવા YES મોકલો.\n0=રાખો", pick: "કયો ટોકન રદ કરવો છે?", done: "ટોકન {c} રદ થયો. જણાવવા બદલ આભાર, આગલા દર્દીનો નંબર આગળ વધ્યો.\n2=ફરી બુક કરો 0=મેનુ", line: "X=આ ટોકન રદ કરો", yes: "હા, રદ કરો", keep: "રાખો", come: "રૂમ સુધી પહોંચવા તમારી પાસે 3 મિનિટ છે.", missed: "અમે ટોકન {c} બોલાવ્યો પણ તમે મળ્યા નહીં. કૃપા કરી આ SMS {k} ડેસ્ક પર બતાવો." },
+];
+const CANCEL_RE = /^(X\d?|CANCEL|CANCEL TOKEN|RADD|रद्द|रद्द करा|रद्द करें|منسوخ|રદ|રદ કરો)$/i;
+const YES_RE = /^(YES|Y|OK|HA|HAAN|HAN|HO|HOY|हो|होय|हाँ|हां|ہاں|હા)$/i;
+const myActive = async () => { const p = PATIENTS[st.key]; return (await store.list(todayKey())).filter((t) => t.by === DEVICE && (t.status === "waiting" || t.status === "called") && (!p || t.name.startsWith(p.first))).sort(order); };
+const describe = (t) => [Wd(DEPTS[t.deptIdx][1]), t.slot === "2359" ? Wd("Walk-in") : toNative(st.li, fmtTime(st.li, t.slot))];
+async function cancelFlow(u, raw) {
+  const L = CX[st.li];
+  if (pendingCx && YES_RE.test(raw.trim())) {
+    const t = pendingCx; pendingCx = null;
+    try { await store.update(t.id, { status: "cancelled", cancelledAt: Date.now() }); } catch { return "Sorry, please try again."; }
+    return toNative(st.li, L.done.replace("{c}", t.code));
+  }
+  if (!CANCEL_RE.test(raw.trim())) { pendingCx = null; return null; }
+  const mine = await myActive();
+  if (!mine.length) return toNative(st.li, L.none);
+  const k = +((u.match(/^X(\d)$/) || [])[1] || 0);
+  if (mine.length > 1 && !k) return L.pick + "\n" + mine.map((t, i) => toNative(st.li, `X${i + 1} ${t.code} · ${describe(t).join(", ")}`)).join("\n") + "\n" + toNative(st.li, "0") + "=" + L.keep;
+  const t = mine[(k || 1) - 1]; if (!t) return toNative(st.li, L.none);
+  pendingCx = t; const [d, tm] = describe(t);
+  return toNative(st.li, L.ask.replace("{c}", t.code).replace("{d}", d).replace("{t}", tm));
+}
 store.subscribe(todayKey(), (list) => {
   for (const t of list) {
     if (t.by !== DEVICE) continue;
     const prev = myStatus.get(t.id); myStatus.set(t.id, t.status);
-    if (prev && prev !== "called" && t.status === "called") pushBot(() => { const { T } = makeText(st.li); return toNative(st.li, T("calledYou", { c: t.code, k: T("room", { n: t.deptIdx + 1 }) })); });
+    if (prev && prev !== "called" && t.status === "called") pushBot(() => { const { T } = makeText(st.li); return toNative(st.li, T("calledYou", { c: t.code, k: T("room", { n: t.deptIdx + 1 }) }) + "\n" + CX[st.li].come); });
+    if (prev === "called" && t.status === "missed") pushBot(() => { const { T } = makeText(st.li); return toNative(st.li, CX[st.li].missed.replace("{c}", t.code).replace("{k}", T("room", { n: t.deptIdx + 1 }))); });
   }
+  activeMine = list.filter((t) => t.by === DEVICE && (t.status === "waiting" || t.status === "called"));
 }, () => {});
 async function pushBot(make) {
   while (busy) await new Promise((r) => setTimeout(r, 300));
@@ -1188,6 +1245,18 @@ const NAMES = ["Asha Pawar", "Ravi Shinde", "Sunita More", "Imran Shaikh", "Prak
   "Snehal Karande", "Arif Mulla", "Ujwala Ghule", "Rohit Bhise", "Anjali Phadke", "Kiran Lokhande", "Nasreen Inamdar", "Balu Sonawane", "Priya Nikam", "Tukaram Jagtap",
   "Shweta Dalvi", "Yusuf Pathan", "Mangal Kadam", "Sachin Raut", "Jyoti Waghmare", "Abhay Gore", "Rupali Sawant", "Iqbal Bagwan", "Sarika Pawar", "Hemant Ingle"];
 const DEMO_SLOTS = [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6, 6, 7, 8]; // imaginary patients per department, booked for today at these times
+const NOSHOW_MS = 3 * 60000, CX_SHOW_MS = 2 * 60000, scrStatus = new Map();
+let curCalling = null;
+function tickCountdown() {
+  const t = curCalling; if (!t || $("screenView").hidden) return;
+  const left = Math.max(0, NOSHOW_MS - (Date.now() - t.calledAt)), sec = Math.ceil(left / 1000);
+  $("cdNum").textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+  $("cdBar").firstElementChild.style.width = `${(left / NOSHOW_MS) * 100}%`;
+  $("nextRow").classList.toggle("late", !left);
+  $("nextWait").textContent = left ? "Waiting for you · तुमची वाट पाहत आहोत" : "Not here yet · the next patient may be called";
+  $("tvNext").disabled = !!left || !inDept(lastList).some((x) => x.status === "waiting");
+}
+setInterval(tickCountdown, 1000);
 let callTimer = null, lastNextId = null, unsubScreen = null, known = null, lastList = [], lastNowId = null, soundOn = true, calling = false, resetArmed = 0, curDept = -1;
 const highlight = new Set();
 const order = (a, b) => (a.slot < b.slot ? -1 : a.slot > b.slot ? 1 : (a.pos || 0) - (b.pos || 0));
@@ -1275,7 +1344,7 @@ function renderPicker(list) {
   const g = $("pickGrid"); g.innerHTML = "";
   DEPTS.forEach((d, i) => {
     const mine = inDept(list, i), w = mine.filter((t) => t.status === "waiting").length;
-    const now = mine.filter((t) => t.status === "called").sort((a, b) => (b.calledAt || 0) - (a.calledAt || 0))[0];
+    const now = mine.filter((t) => t.status === "in" || t.status === "called").sort((a, b) => (b.calledAt || 0) - (a.calledAt || 0))[0];
     const b = document.createElement("button"); b.type = "button"; b.className = "dcard";
     const top = document.createElement("div"); top.className = "top";
     const n = document.createElement("b"); n.textContent = d[1];
@@ -1300,43 +1369,57 @@ function renderScreen(all) {
   known = new Set(sorted.map((t) => t.id));
   const waiting = sorted.filter((t) => t.status === "waiting");
   const calledList = sorted.filter((t) => t.calledAt).sort((a, b) => b.calledAt - a.calledAt);
-  const now = calledList.find((t) => t.status === "called");
-  const slotLabel = (t) => (t.slot === "2359" ? "Walk-in" : SLOTS.find((x) => x[0] === t.slot)?.[1] || "");
-  const R = curDept + 1, minsAgo = (ts) => { const m = Math.round((Date.now() - ts) / 60000); return m < 1 ? "just now" : `${m} min ago`; };
-  // wait estimate from the real gaps between calls today (typical 7 min per patient until there are enough)
+  const calling = calledList.find((t) => t.status === "called");
+  const inRoom = sorted.filter((t) => t.status === "in").sort((a, b) => (b.inAt || 0) - (a.inAt || 0))[0];
+  const missed = sorted.filter((t) => t.status === "missed");
+  const recentCx = sorted.filter((t) => t.status === "cancelled" && Date.now() - (t.cancelledAt || 0) < CX_SHOW_MS);
+  for (const t of sorted) { const p = scrStatus.get(t.id); if (p && p !== "cancelled" && t.status === "cancelled") toast(`${t.code} cancelled · रद्द · queue moves up`); scrStatus.set(t.id, t.status); }
+  const R = curDept + 1, slotLabel = (t) => (t.slot === "2359" ? "Walk-in" : SLOTS.find((x) => x[0] === t.slot)?.[1] || "");
+  // approx wait: the system works it out from today's real call gaps (typical 7 min per patient until there are enough)
   const times = calledList.map((t) => t.calledAt).sort((a, b) => a - b), gaps = [];
   for (let i = 1; i < times.length; i++) { const g = (times[i] - times[i - 1]) / 60000; if (g > 0.5 && g < 60) gaps.push(g); }
   const per = gaps.length >= 2 ? gaps.slice(-6).reduce((a, b) => a + b, 0) / Math.min(6, gaps.length) : 7;
-  const elapsed = now ? Math.min(per - 1, (Date.now() - now.calledAt) / 60000) : 0;
+  const ref = calling || inRoom, elapsed = ref ? Math.min(per - 1, (Date.now() - ref.calledAt) / 60000) : 0;
   const waitFor = (k) => { const m = Math.max(1, Math.round((k + 1) * per - elapsed)); return m < 60 ? `~${m} min` : `~${Math.floor(m / 60)} h ${m % 60} min`; };
-  // currently in: small text
+  // small line: who is inside + missed tokens
   const nl = $("nowLine"), nt = $("nowTxt"); nt.textContent = "";
-  if (now) { const b = document.createElement("b"); b.textContent = now.code; nt.append(`Now in ${ROOM.en(R)} · आत: `, b); }
+  if (inRoom) { const b = document.createElement("b"); b.textContent = inRoom.code; nt.append(`Now in ${ROOM.en(R)} · आत: `, b); }
   else nt.textContent = list.length ? "Consultations start soon · लवकरच सुरू" : "No tokens yet today";
-  if (now && now.id !== lastNowId) { if (lastNowId !== null) { nl.classList.remove("flash"); void nl.offsetWidth; nl.classList.add("flash"); } lastNowId = now.id; }
-  else if (lastNowId === null) lastNowId = now ? now.id : "";
-  // big panel: the token being called (for a minute after Call next), otherwise the next token
-  const CALL_MS = 60000, isCalling = now && Date.now() - now.calledAt < CALL_MS;
-  clearTimeout(callTimer); if (isCalling) callTimer = setTimeout(() => renderScreen(lastList), CALL_MS - (Date.now() - now.calledAt) + 50);
-  const nx = waiting[0], nr = $("nextRow"), big = isCalling ? now : nx;
-  nr.classList.toggle("empty", !big); nr.classList.toggle("calling", !!isCalling);
-  const lbl = $("bigLbl"); lbl.textContent = isCalling ? "NOW CALLING " : "NEXT "; const sm = document.createElement("small"); sm.textContent = isCalling ? "आता बोलावत आहे" : "पुढील · अगला"; lbl.append(sm);
+  if (inRoom && inRoom.id !== lastNowId) { if (lastNowId !== null) { nl.classList.remove("flash"); void nl.offsetWidth; nl.classList.add("flash"); } lastNowId = inRoom.id; }
+  else if (lastNowId === null) lastNowId = inRoom ? inRoom.id : "";
+  $("missedTxt").textContent = missed.length ? `Missed: ${missed.slice(-4).map((t) => t.code).join(", ")} · please see the desk` : "";
+  // big panel: yellow while we wait (3 min) for the called patient, otherwise the next token in navy
+  const nx = waiting[0], nr = $("nextRow"), big = calling || nx;
+  nr.classList.toggle("empty", !big); nr.classList.toggle("calling", !!calling);
+  const lbl = $("bigLbl"); lbl.textContent = calling ? "PLEASE COME IN " : "NEXT "; const sm = document.createElement("small"); sm.textContent = calling ? "कृपया आत या" : "पुढील · अगला"; lbl.append(sm);
   $("nextCode").textContent = big ? big.code : "—";
-  $("nextRoom").textContent = big ? `${isCalling ? "→ " : ""}${ROOM.en(R)} · ${ROOM.mr(R)} · ${ROOM.hi(R)}` : "";
-  $("nextWait").textContent = isCalling ? "Please go in now · आत जा · अंदर जाइए" : nx ? `Please be ready · ${waitFor(0)}` : "No one waiting";
-  const bigKey = big ? big.id + (isCalling ? ":c" : "") : null;
+  $("nextRoom").textContent = big ? `${calling ? "→ " : ""}${ROOM.en(R)} · ${ROOM.mr(R)} · ${ROOM.hi(R)}` : "";
+  $("cdNum").hidden = $("cdBar").hidden = !calling;
+  if (!calling) $("nextWait").textContent = nx ? `Please be ready · ${waitFor(0)}` : "No one waiting";
+  curCalling = calling || null; tickCountdown();
+  const bigKey = big ? big.id + (calling ? ":c" : "") : null;
   if (bigKey && bigKey !== lastNextId && lastNextId !== null) { nr.classList.remove("new"); void nr.offsetWidth; nr.classList.add("new"); }
   lastNextId = bigKey;
-  // tiles: while isCalling, the next token leads the list (highlighted); otherwise everyone after next
+  // coming up: chunked by booking time (proximity), first tile = next when someone is being waited for
   const wg = $("waitGrid"); wg.innerHTML = "";
-  const rest = isCalling ? waiting : waiting.slice(1), off = isCalling ? 0 : 1;
-  const colsN = Math.max(1, Math.floor(((wg.clientWidth || 800) + 12) / 162)), rowsN = Math.max(1, Math.floor(((wg.clientHeight || 400) + 12) / 112));
-  const cap = colsN * rowsN, shown = rest.length > cap ? rest.slice(0, cap - 1) : rest;
-  if (!rest.length) { const n = document.createElement("div"); n.className = "qempty"; n.textContent = nx || isCalling ? "No one else waiting" : ""; wg.append(n); }
-  shown.forEach((t, i) => { const isNext = isCalling && i === 0; const el = document.createElement("div"); el.className = "qt" + (isNext ? " nxt" : "") + (highlight.has(t.id) ? " new" : ""); const c = document.createElement("div"); c.className = "c"; c.textContent = t.code; const w = document.createElement("div"); w.className = "w"; w.textContent = (isNext ? "Next · " : "") + waitFor(i + off - (isCalling ? 0 : 0)); el.append(c, w); wg.append(el); });
-  $("waitMore").textContent = rest.length > shown.length ? `+${rest.length - shown.length} more waiting` : "";
+  const queue = calling ? waiting : waiting.slice(1), off = calling ? 0 : 1;
+  const tiles = [...queue.map((t, i) => ({ t, w: waitFor(i + off), next: calling && i === 0 })), ...recentCx.map((t) => ({ t, cx: true }))].sort((x, y) => order(x.t, y.t));
+  // render every tile grouped by booking time, then drop tiles from the end until it fits (never scroll a TV)
+  let grp = null, lastSlot = null; const els = [];
+  for (const it of tiles) {
+    if (it.t.slot !== lastSlot) { lastSlot = it.t.slot; grp = document.createElement("div"); grp.className = "grp"; const h = document.createElement("div"); h.className = "slotlbl"; h.textContent = slotLabel(it.t); const tl = document.createElement("div"); tl.className = "tiles"; grp.append(h, tl); wg.append(grp); }
+    const el = document.createElement("div"); el.className = "qt" + (it.next ? " nxt" : "") + (it.cx ? " cx" : "") + (highlight.has(it.t.id) ? " new" : "");
+    const c = document.createElement("div"); c.className = "c"; c.textContent = it.t.code;
+    const w = document.createElement("div"); w.className = "w"; w.textContent = it.cx ? "Cancelled · रद्द" : (it.next ? "Next · " : "") + it.w;
+    el.append(c, w); grp.lastChild.append(el); els.push(el);
+  }
+  if (!tiles.length) { const n = document.createElement("div"); n.className = "qempty"; n.textContent = big ? "No one else waiting" : ""; wg.append(n); }
+  let dropped = 0;
+  if (wg.clientHeight) while (els.length && wg.scrollHeight > wg.clientHeight + 2) { const e = els.pop(), g = e.parentElement.parentElement; e.remove(); dropped++; if (!g.querySelector(".qt")) g.remove(); }
+  $("waitMore").textContent = dropped ? `+${dropped} more waiting` : "";
+  $("tvArrived").disabled = $("tvRecall").disabled = !calling;
   $("waitCount").textContent = `${waiting.length} waiting · ${sorted.filter((t) => t.status === "done").length} seen`;
-  $("tvNext").disabled = !waiting.length || calling;
+  $("tvNext").disabled = !waiting.length || calling || (curCalling && Date.now() - curCalling.calledAt < NOSHOW_MS);
 }
 function startScreen() {
   if (unsubScreen) return;
@@ -1351,15 +1434,31 @@ function startScreen() {
 async function callNext() {
   if (calling || curDept < 0) return;
   const s = [...inDept(lastList)].sort(order), nx = s.find((t) => t.status === "waiting");
-  if (!nx) return;
+  const cur = s.find((t) => t.status === "called");
+  if (!nx || (cur && Date.now() - cur.calledAt < NOSHOW_MS)) return; // wait the 3 minutes for a called patient first
   calling = true; $("tvNext").disabled = true;
   broadcast(nx); // start the announcement inside the click itself
   try {
-    const pairs = [...s.filter((t) => t.status === "called").map((t) => [t.id, { status: "done" }]), [nx.id, { status: "called", calledAt: Date.now() }]];
+    const pairs = [...s.filter((t) => t.status === "in").map((t) => [t.id, { status: "done", doneAt: Date.now() }]),
+      ...s.filter((t) => t.status === "called").map((t) => [t.id, { status: "missed", missedAt: Date.now() }]),
+      [nx.id, { status: "called", calledAt: Date.now() }]];
     if (store.updateMany) await store.updateMany(pairs); else for (const [id, p] of pairs) await store.update(id, p);
   } catch (e) { toast("Couldn't update the queue. Try again."); }
   calling = false; renderScreen(lastList);
 }
+async function markArrived() {
+  const cur = inDept(lastList).find((t) => t.status === "called"); if (!cur || calling) return;
+  calling = true;
+  try {
+    const pairs = [...inDept(lastList).filter((t) => t.status === "in").map((t) => [t.id, { status: "done", doneAt: Date.now() }]), [cur.id, { status: "in", inAt: Date.now() }]];
+    if (store.updateMany) await store.updateMany(pairs); else for (const [id, p] of pairs) await store.update(id, p);
+  } catch { toast("Couldn't update the queue. Try again."); }
+  calling = false; renderScreen(lastList);
+}
+function callAgain() { const cur = inDept(lastList).find((t) => t.status === "called"); if (cur) broadcast(cur); }
+$("tvArrived").addEventListener("click", markArrived);
+$("tvRecall").addEventListener("click", callAgain);
+addEventListener("keydown", (e) => { if (curDept < 0 || $("screenView").hidden || e.repeat || e.metaKey || e.ctrlKey) return; if (e.key === "a" || e.key === "A") markArrived(); if (e.key === "r" || e.key === "R") callAgain(); });
 $("tvNext").addEventListener("click", callNext);
 addEventListener("resize", () => { if (curDept >= 0) renderScreen(lastList); });
 addEventListener("keydown", (e) => { if (curDept >= 0 && !$("screenView").hidden && (e.key === "n" || e.key === "N") && !e.repeat) callNext(); });
