@@ -1395,7 +1395,7 @@ function renderScreen(all) {
   $("nextCode").textContent = big ? big.code : "—";
   $("nextRoom").textContent = big ? `${calling ? "→ " : ""}${ROOM.en(R)} · ${ROOM.mr(R)} · ${ROOM.hi(R)}` : "";
   $("cdNum").hidden = $("cdBar").hidden = !calling;
-  if (!calling) $("nextWait").textContent = nx ? `Please be ready · ${waitFor(0)}` : "No one waiting";
+  if (!calling) $("nextWait").textContent = nx ? "Please be ready · तयार राहा" : "No one waiting";
   curCalling = calling || null; tickCountdown();
   const bigKey = big ? big.id + (calling ? ":c" : "") : null;
   if (bigKey && bigKey !== lastNextId && lastNextId !== null) { nr.classList.remove("new"); void nr.offsetWidth; nr.classList.add("new"); }
@@ -1410,7 +1410,8 @@ function renderScreen(all) {
     if (it.t.slot !== lastSlot) { lastSlot = it.t.slot; grp = document.createElement("div"); grp.className = "grp"; const h = document.createElement("div"); h.className = "slotlbl"; h.textContent = slotLabel(it.t); const tl = document.createElement("div"); tl.className = "tiles"; grp.append(h, tl); wg.append(grp); }
     const el = document.createElement("div"); el.className = "qt" + (it.next ? " nxt" : "") + (it.cx ? " cx" : "") + (highlight.has(it.t.id) ? " new" : "");
     const c = document.createElement("div"); c.className = "c"; c.textContent = it.t.code;
-    const w = document.createElement("div"); w.className = "w"; w.textContent = it.cx ? "Cancelled · रद्द" : (it.next ? "Next · " : "") + it.w;
+    const w = document.createElement("div"); w.className = "w"; w.textContent = it.cx ? "Cancelled · रद्द" : it.next ? "Next · पुढील" : "";
+    if (!w.textContent) w.hidden = true;
     el.append(c, w); grp.lastChild.append(el); els.push(el);
   }
   if (!tiles.length) { const n = document.createElement("div"); n.className = "qempty"; n.textContent = big ? "No one else waiting" : ""; wg.append(n); }
